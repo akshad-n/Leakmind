@@ -1,11 +1,9 @@
 """
-LeakMind PAC Presentation Points PDF Generator
-Generates a structured, concise, publication-grade presentation report for PAC Review.
-Outputs: reports/ppt_points.pdf and reports/ppt _points.pdf
+LeakMind: Generates reports/ppt_points.pdf and reports/ppt _points.pdf
+Contains strictly the 'PAC Presentation Slide-by-Slide Outline' from the conversation.
 """
 
 import os
-import sys
 from pathlib import Path
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
@@ -18,7 +16,6 @@ from reportlab.platypus import (
     TableStyle,
     HRFlowable,
     KeepTogether,
-    PageBreak
 )
 from reportlab.pdfgen import canvas
 
@@ -46,73 +43,92 @@ class NumberedCanvas(canvas.Canvas):
 
         # Header (Pages 2+)
         if self._pageNumber > 1:
-            self.drawString(54, letter[1] - 36, "LeakMind: Project Advisory Committee (PAC) Review Presentation")
-            self.drawRightString(letter[0] - 54, letter[1] - 36, "Slide Outline & Brief")
+            self.drawString(54, letter[1] - 36, "PAC Presentation Slide-by-Slide Outline")
+            self.drawRightString(letter[0] - 54, letter[1] - 36, "LeakMind Project Review")
             self.setStrokeColor(colors.HexColor("#CBD5E1"))
             self.setLineWidth(0.5)
-            self.line(54, letter[1] - 42, letter[0] - 54, letter[1] - 42)
+            self.line(54, letter[1] - 40, letter[0] - 54, letter[1] - 40)
 
         # Footer (All pages)
         self.setStrokeColor(colors.HexColor("#CBD5E1"))
         self.setLineWidth(0.5)
-        self.line(54, 42, letter[0] - 54, 42)
+        self.line(54, 40, letter[0] - 54, 40)
 
-        self.drawString(54, 30, "LeakMind Academic Project — PAC Review Presentation Outline")
+        self.drawString(54, 28, "LeakMind — PAC Presentation Slide-by-Slide Outline")
         page_str = f"Page {self._pageNumber} of {page_count}"
-        self.drawRightString(letter[0] - 54, 30, page_str)
+        self.drawRightString(letter[0] - 54, 28, page_str)
         self.restoreState()
 
 
-def build_ppt_pdf(output_pdf_path: str):
+def build_outline_pdf(output_pdf_path: str):
     doc = SimpleDocTemplate(
         output_pdf_path,
         pagesize=letter,
         leftMargin=54,
         rightMargin=54,
-        topMargin=54,
-        bottomMargin=54
+        topMargin=48,
+        bottomMargin=48
     )
 
-    # Styles
-    C_PRIMARY = colors.HexColor("#0F172A")    # Deep Slate
-    C_SECONDARY = colors.HexColor("#1E3A8A")  # Royal Navy
-    C_ACCENT = colors.HexColor("#0284C7")     # Blue Accent
-    C_DARK = colors.HexColor("#1E293B")
+    C_NAVY = colors.HexColor("#1E3A8A")
+    C_SLATE = colors.HexColor("#0F172A")
+    C_TEXT = colors.HexColor("#1E293B")
     C_MUTED = colors.HexColor("#475569")
-    C_BG_LIGHT = colors.HexColor("#F8FAFC")
-    C_LINE = colors.HexColor("#CBD5E1")
+    C_ACCENT = colors.HexColor("#0284C7")
+    C_BG = colors.HexColor("#F8FAFC")
+    C_LINE = colors.HexColor("#E2E8F0")
 
-    slide_title_style = ParagraphStyle(
-        'SlideTitle',
+    main_title_style = ParagraphStyle(
+        'MainTitle',
         fontName='Helvetica-Bold',
-        fontSize=11,
-        leading=14,
+        fontSize=18,
+        leading=22,
+        textColor=C_NAVY,
+        spaceAfter=3
+    )
+
+    slide_header_style = ParagraphStyle(
+        'SlideHeader',
+        fontName='Helvetica-Bold',
+        fontSize=10.5,
+        leading=13,
         textColor=colors.white,
     )
 
-    subheading_style = ParagraphStyle(
-        'SubHeading',
+    sub_header_style = ParagraphStyle(
+        'SubHeader',
         fontName='Helvetica-Bold',
         fontSize=8.5,
         leading=11,
-        textColor=C_SECONDARY,
-        spaceBefore=4,
+        textColor=C_NAVY,
+        spaceBefore=3,
         spaceAfter=2,
         keepWithNext=True
     )
 
     bullet_style = ParagraphStyle(
-        'BulletCustom',
+        'Bullet',
         fontName='Helvetica',
         fontSize=8,
         leading=11,
-        textColor=C_DARK,
+        textColor=C_TEXT,
         leftIndent=12,
         firstLineIndent=-8,
-        spaceAfter=2.5
+        spaceAfter=2
     )
 
-    table_header = ParagraphStyle(
+    sub_bullet_style = ParagraphStyle(
+        'SubBullet',
+        fontName='Helvetica',
+        fontSize=8,
+        leading=11,
+        textColor=C_TEXT,
+        leftIndent=24,
+        firstLineIndent=-8,
+        spaceAfter=1.5
+    )
+
+    th_style = ParagraphStyle(
         'TH',
         fontName='Helvetica-Bold',
         fontSize=7.5,
@@ -120,236 +136,197 @@ def build_ppt_pdf(output_pdf_path: str):
         textColor=colors.white
     )
 
-    table_cell = ParagraphStyle(
+    tc_style = ParagraphStyle(
         'TC',
         fontName='Helvetica',
         fontSize=7,
         leading=8.5,
-        textColor=C_DARK
+        textColor=C_TEXT
     )
 
-    table_cell_bold = ParagraphStyle(
+    tc_bold = ParagraphStyle(
         'TCB',
         fontName='Helvetica-Bold',
         fontSize=7,
         leading=8.5,
-        textColor=C_DARK
+        textColor=C_TEXT
     )
 
     story = []
 
-    # =========================================================================
-    # BANNER
-    # =========================================================================
-    banner_data = [
-        [
-            Paragraph("<b>LEAKMIND — PAC REVIEW PRESENTATION BRIEF</b>", ParagraphStyle('BH', fontName='Helvetica-Bold', fontSize=15, leading=17, textColor=colors.white)),
-            Paragraph("<b>PHASES 1–11 COMPLETE</b><br/><font size='7'>Academic Defense & Committee Review</font>", ParagraphStyle('BR', fontName='Helvetica', fontSize=7.5, leading=9.5, textColor=colors.HexColor("#E2E8F0"), alignment=2))
-        ],
-        [
-            Paragraph("An Explainable Multi-Evidence Framework for Data-Leakage Detection and Policy-Aware Response", ParagraphStyle('BS', fontName='Helvetica', fontSize=8, leading=10, textColor=colors.HexColor("#93C5FD"))),
-            Paragraph("Repository: github.com/akshad-n/Leakmind", ParagraphStyle('BRepo', fontName='Helvetica', fontSize=7.5, leading=9, textColor=colors.white, alignment=2))
-        ]
-    ]
-    t_banner = Table(banner_data, colWidths=[330, 174])
-    t_banner.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, -1), C_SECONDARY),
-        ('PADDING', (0, 0), (-1, -1), 6),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-    ]))
-    story.append(t_banner)
-    story.append(Spacer(1, 8))
+    # Document Title
+    story.append(Paragraph("PAC Presentation Slide-by-Slide Outline", main_title_style))
+    story.append(HRFlowable(width="100%", thickness=1.5, color=C_ACCENT, spaceBefore=2, spaceAfter=8))
 
-    def create_slide_box(slide_num: int, title: str, content_elements: list) -> Table:
-        header_table = Table([[Paragraph(f"<b>SLIDE {slide_num}: {title.upper()}</b>", slide_title_style)]], colWidths=[504])
-        header_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), C_SECONDARY),
+    def make_slide(title_text: str, content_flowables: list) -> Table:
+        hdr = Table([[Paragraph(f"<b>{title_text.upper()}</b>", slide_header_style)]], colWidths=[504])
+        hdr.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), C_NAVY),
             ('PADDING', (0, 0), (-1, -1), 4),
         ]))
-        
-        body_elements = []
-        for elem in content_elements:
-            body_elements.append(elem)
 
-        body_table = Table([[body_elements]], colWidths=[504])
-        body_table.setStyle(TableStyle([
-            ('BACKGROUND', (0, 0), (-1, -1), C_BG_LIGHT),
+        bdy = Table([[content_flowables]], colWidths=[504])
+        bdy.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), C_BG),
             ('BOX', (0, 0), (-1, -1), 0.5, C_LINE),
             ('PADDING', (0, 0), (-1, -1), 6),
         ]))
 
-        wrapper = Table([[header_table], [body_table]], colWidths=[504])
+        wrapper = Table([[hdr], [bdy]], colWidths=[504])
         wrapper.setStyle(TableStyle([
             ('PADDING', (0, 0), (-1, -1), 0),
         ]))
         return wrapper
 
-    # -------------------------------------------------------------------------
-    # SLIDE 1
-    # -------------------------------------------------------------------------
+    # Slide 1
     s1 = [
-        Paragraph("<b>Project Title:</b> LeakMind: An Explainable Multi-Evidence Framework for Data-Leakage Detection and Policy-Aware Response", bullet_style),
-        Paragraph("<b>Primary Objective:</b> Build an integrated security framework that detects, attributes, explains, and mitigates multi-stage enterprise data exfiltration by fusing heterogeneous evidence sources.", bullet_style),
-        Paragraph("<b>Key Specific Objectives:</b>", subheading_style),
-        Paragraph("&bull; Ingest and preprocess multi-source enterprise logs (Logon, Device, File, HTTP, Email).", bullet_style),
-        Paragraph("&bull; Combine 4 heterogeneous evidence streams: Behavior AI, Sensitive Data AI, Provenance Graph, and Temporal Correlation.", bullet_style),
-        Paragraph("&bull; Eliminate false alarms generated by single-point anomaly detectors on benign employee work.", bullet_style),
-        Paragraph("&bull; Deliver local game-theoretic explainability using SHAP (Shapley Additive exPlanations) for SOC analysts.", bullet_style),
-        Paragraph("&bull; Enforce automated, policy-governed mitigations: ALLOW (<40%), MONITOR (40–70%), ALERT (70–90%), BLOCK (&ge;90%).", bullet_style),
+        Paragraph("<b>&bull; Project Title:</b> LeakMind: An Explainable Multi-Evidence Framework for Data-Leakage Detection and Policy-Aware Response", bullet_style),
+        Paragraph("<b>&bull; Primary Objective:</b> Build an integrated security framework that detects, attributes, explains, and mitigates multi-stage enterprise data exfiltration.", bullet_style),
+        Paragraph("<b>&bull; Specific Objectives:</b>", sub_header_style),
+        Paragraph("&bull; Ingest and preprocess multi-source enterprise logs (Logon, Device, File, HTTP, Email).", sub_bullet_style),
+        Paragraph("&bull; Combine 4 heterogeneous evidence streams: Behavior AI, Sensitive Data AI, Provenance Graph, and Temporal Correlation.", sub_bullet_style),
+        Paragraph("&bull; Eliminate false alarms produced by single-point anomaly detectors on benign employee work.", sub_bullet_style),
+        Paragraph("&bull; Provide mathematical, game-theoretic explainability using SHAP for SOC analysts.", sub_bullet_style),
+        Paragraph("&bull; Enforce automated, policy-governed mitigations (<b>ALLOW</b>, <b>MONITOR</b>, <b>ALERT</b>, <b>BLOCK</b>).", sub_bullet_style),
     ]
-    story.append(create_slide_box(1, "Project Title and Objectives", s1))
+    story.append(make_slide("Slide 1: Project Title & Objectives", s1))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 2
-    # -------------------------------------------------------------------------
+    # Slide 2
     s2 = [
-        Paragraph("<b>The Core Problem in Modern Enterprise DLP:</b>", subheading_style),
-        Paragraph("&bull; <b>High False Positive Rates (FPR):</b> Conventional UEBA detectors flag routine employee behaviors (working late, bulk legitimate file copy) as insider attacks.", bullet_style),
-        Paragraph("&bull; <b>Multi-Stage Detection Blindspots:</b> Signature/regex DLP tools cannot catch low-and-slow exfiltration sequences where legitimate access is followed hours later by USB/cloud staging.", bullet_style),
-        Paragraph("&bull; <b>Black-Box Opacity:</b> Deep learning models lack auditable explanations needed for legal compliance and SOC analyst trust.", bullet_style),
-        Paragraph("<b>LeakMind's Proposed Solution:</b>", subheading_style),
+        Paragraph("<b>The Core Problem:</b>", sub_header_style),
+        Paragraph("&bull; <b>High False Positive Rates (FPR):</b> Conventional UEBA detectors flag routine employee behaviors (working late, bulk file copy) as insider threats.", bullet_style),
+        Paragraph("&bull; <b>Detection Blindspots:</b> Traditional regex/DLP tools fail to detect multi-stage exfiltration where legitimate read access is followed hours later by USB or cloud staging.", bullet_style),
+        Paragraph("&bull; <b>Black-Box Opacity:</b> Deep learning models lack auditable explanations needed for legal compliance and analyst trust.", bullet_style),
+        Paragraph("<b>LeakMind's Proposed Solution:</b>", sub_header_style),
         Paragraph("&bull; <b>Multi-Evidence Reasoning:</b> Concurrently evaluates user behavior, content sensitivity, provenance reachability, and temporal kill chains.", bullet_style),
-        Paragraph("&bull; <b>Supervised XGBoost Fusion:</b> Captures non-linear evidence interactions to output calibrated risk probabilities (0–100%).", bullet_style),
+        Paragraph("&bull; <b>Supervised XGBoost Fusion:</b> Captures non-linear evidence interactions to output calibrated risk probabilities (0% – 100%).", bullet_style),
         Paragraph("&bull; <b>Game-Theoretic SHAP Attributions:</b> Decomposes each decision into exact positive risk drivers and negative mitigating factors.", bullet_style),
         Paragraph("&bull; <b>Configurable Policy Governance:</b> Translates continuous risk into 4 operational security responses.", bullet_style),
     ]
-    story.append(create_slide_box(2, "Problem Statement and Proposed Solution", s2))
+    story.append(make_slide("Slide 2: Problem Statement & Proposed Solution", s2))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 3
-    # -------------------------------------------------------------------------
+    # Slide 3
     s3 = [
-        Paragraph("&bull; <b>Phases 1–3 (Data & Features):</b> Ingested CERT r4.2/r1 logs, engineered 18 behavioral/context features over daily sliding windows.", bullet_style),
+        Paragraph("&bull; <b>Phases 1–3 (Data & Features):</b> Ingested CMU CERT r4.2/r1 logs, engineered 18 behavioral/context features over daily sliding windows.", bullet_style),
         Paragraph("&bull; <b>Phase 4 (Behavior AI):</b> Developed Context-Aware Isolation Forest with role clearance and after-hours frequency weighting.", bullet_style),
         Paragraph("&bull; <b>Phase 5 (Sensitive Data AI):</b> Built dual-stage hybrid NLP classifier (TF-IDF + compiled regexes for keys, SSN, IBAN; 88% F1-score).", bullet_style),
         Paragraph("&bull; <b>Phase 6 (Provenance Graph):</b> Implemented NetworkX directed multigraph tracking process-to-file-to-egress reachability.", bullet_style),
-        Paragraph("&bull; <b>Phase 7 (Temporal Correlator):</b> Built multi-stage kill chain automaton scoring sequential attack progression with time decay.", bullet_style),
+        Paragraph("&bull; <b>Phase 7 (Temporal Correlator):</b> Built multi-stage kill chain automaton scoring sequential attack progression with time-decay penalties.", bullet_style),
         Paragraph("&bull; <b>Phase 8 (Risk Fusion):</b> Trained and benchmarked XGBoost against Random Forest and Logistic Regression on 140 ground-truth scenarios.", bullet_style),
         Paragraph("&bull; <b>Phase 9 (SHAP Explainability):</b> Implemented TreeSHAP generating waterfall attributions and natural-language narrative reports.", bullet_style),
         Paragraph("&bull; <b>Phase 10 (Policy Engine):</b> Built 4-tier decision gate (ALLOW, MONITOR, ALERT, BLOCK) with deterministic credential override rules.", bullet_style),
         Paragraph("&bull; <b>Phase 11 (Pipeline & Dashboard):</b> Built master orchestrator and an interactive 9-view Streamlit dashboard for academic demonstration.", bullet_style),
     ]
-    story.append(create_slide_box(3, "Work Completed Till Date (Phases 1–11)", s3))
+    story.append(make_slide("Slide 3: Work Completed Till Date (Phases 1–11)", s3))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 4
-    # -------------------------------------------------------------------------
+    # Slide 4
     s4 = [
-        Paragraph("<b>Data Flow & Architecture Pipeline:</b>", subheading_style),
-        Paragraph("&bull; <b>Stage 1 (Preprocessing):</b> Raw logs &rarr; Sessionization &rarr; 18 Context-Aware Features.", bullet_style),
-        Paragraph("&bull; <b>Stage 2 (Four Evidence Streams):</b> Behavior AI (0–100) + Sensitive Data AI (0–100) + Provenance Graph (0–100) + Temporal Correlator (0–100).", bullet_style),
-        Paragraph("&bull; <b>Stage 3 (Risk Fusion):</b> XGBoost evaluates 10-feature vector &rarr; Calibrated Risk Score (0.0% – 100.0%).", bullet_style),
-        Paragraph("&bull; <b>Stage 4 (SHAP Explainability):</b> TreeExplainer computes exact local attributions &phi;<sub>i</sub>(x) for positive risk drivers and mitigators.", bullet_style),
+        Paragraph("&bull; <b>Stage 1 (Preprocessing):</b> Raw enterprise logs &rarr; Timestamp normalization &rarr; Sessionization &rarr; Feature scaling.", bullet_style),
+        Paragraph("&bull; <b>Stage 2 (Four Evidence Streams):</b>", sub_header_style),
+        Paragraph("&bull; Behavior AI &rarr; <code>behavior_risk</code> (0–100)", sub_bullet_style),
+        Paragraph("&bull; Sensitive Data AI &rarr; <code>sensitivity_risk</code> (0–100)", sub_bullet_style),
+        Paragraph("&bull; Provenance Graph &rarr; <code>graph_risk</code> (0–100)", sub_bullet_style),
+        Paragraph("&bull; Temporal Correlator &rarr; <code>leakage_chain_score</code> (0–100)", sub_bullet_style),
+        Paragraph("&bull; <b>Stage 3 (Risk Fusion):</b> XGBoost evaluates a 10-feature vector &rarr; Calibrated Risk Score (0.0% – 100.0%).", bullet_style),
+        Paragraph("&bull; <b>Stage 4 (SHAP Explainability):</b> TreeExplainer calculates exact local Shapley values &phi;<sub>i</sub>(x) for positive risk drivers and mitigators.", bullet_style),
         Paragraph("&bull; <b>Stage 5 (Policy Enforcement):</b> Evaluates risk, sensitivity level, destination, and context &rarr; Triggers ALLOW, MONITOR, ALERT, or BLOCK.", bullet_style),
     ]
-    story.append(create_slide_box(4, "Methodology and System Architecture", s4))
+    story.append(make_slide("Slide 4: Methodology & System Architecture", s4))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 5
-    # -------------------------------------------------------------------------
-    exp_summary = [
-        Paragraph("<b>Empirical Model Benchmarks (Holdout Test Cohort, N = 35):</b>", subheading_style),
+    # Slide 5
+    s5 = [
+        Paragraph("<b>Model Benchmark Comparison (Holdout Test Cohort, N = 35):</b>", sub_header_style),
         Paragraph("&bull; <b>Logistic Regression:</b> Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000", bullet_style),
         Paragraph("&bull; <b>Random Forest:</b> Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000", bullet_style),
-        Paragraph("&bull; <b>XGBoost (Production):</b> Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000 (native TreeSHAP support)", bullet_style),
-        Paragraph("<b>Incremental Evidence Ablation Findings:</b>", subheading_style),
+        Paragraph("&bull; <b>XGBoost (Production):</b> Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000", bullet_style),
+        Paragraph("<b>Incremental Evidence Ablation Findings:</b>", sub_header_style),
         Paragraph("&bull; <b>Behavior AI Only:</b> 97.14% Accuracy, 94.44% Precision, <b>5.56% False Positive Rate (1 false alarm on benign after-hours worker)</b>.", bullet_style),
         Paragraph("&bull; <b>Behavior + Sensitive Data:</b> 100% Accuracy, 100% Precision, <b>0.00% False Positive Rate (0 false alarms)</b>.", bullet_style),
         Paragraph("&bull; <b>All 4 Evidence Sources:</b> 100% Accuracy, 100% Precision, <b>0.00% FPR</b> &mdash; complete elimination of false alarms.", bullet_style),
-        Paragraph("<b>Global Feature Importance (SHAP Ranking):</b> 1. Sensitivity Risk (35.1%) &bull; 2. Leakage Chain (32.4%) &bull; 3. Graph Risk (17.5%) &bull; 4. Historical Deviation (9.0%) &bull; 5. USB Activity (2.2%).", bullet_style),
+        Paragraph("<b>Global Feature Importance (SHAP Ranking):</b>", sub_header_style),
+        Paragraph("1. Sensitivity Risk (35.05%) &bull; 2. Multi-Stage Leakage Chain (32.41%) &bull; 3. Provenance Graph Risk (17.53%) &bull; 4. Historical User Deviation (9.01%) &bull; 5. Removable USB Activity (2.19%).", bullet_style),
     ]
-    story.append(create_slide_box(5, "Implementation and Experimental Results", exp_summary))
+    story.append(make_slide("Slide 5: Implementation & Experimental Results", s5))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 6
-    # -------------------------------------------------------------------------
-    m_data = [
-        [Paragraph("Milestone", table_header), Paragraph("Scope & Core Deliverables", table_header), Paragraph("Status", table_header)],
-        [Paragraph("Milestone 1", table_cell_bold), Paragraph("Dataset Ingestion, Preprocessing & Daily Feature Extraction", table_cell), Paragraph("100% Complete", table_cell_bold)],
-        [Paragraph("Milestone 2", table_cell_bold), Paragraph("Behavior AI (Isolation Forest) & Sensitive Data AI standalone engines", table_cell), Paragraph("100% Complete", table_cell_bold)],
-        [Paragraph("Milestone 3", table_cell_bold), Paragraph("Provenance Knowledge Graph & Multi-Stage Temporal Kill Chain Correlator", table_cell), Paragraph("100% Complete", table_cell_bold)],
-        [Paragraph("Milestone 4", table_cell_bold), Paragraph("Multi-Evidence XGBoost Risk Fusion & Supervised Benchmark Comparisons", table_cell), Paragraph("100% Complete", table_cell_bold)],
-        [Paragraph("Milestone 5", table_cell_bold), Paragraph("TreeSHAP Local Explainability & 4-Tier Automated Policy Engine", table_cell), Paragraph("100% Complete", table_cell_bold)],
-        [Paragraph("Milestone 6", table_cell_bold), Paragraph("Interactive Streamlit Dashboard & Controlled End-to-End Simulation Demo", table_cell), Paragraph("100% Complete", table_cell_bold)],
+    # Slide 6
+    m_table_data = [
+        [Paragraph("Milestone", th_style), Paragraph("Scope & Deliverable", th_style), Paragraph("Status", th_style)],
+        [Paragraph("Milestone 1", tc_bold), Paragraph("Dataset Ingestion, Preprocessing & Daily Feature Extraction", tc_style), Paragraph("100% Complete", tc_bold)],
+        [Paragraph("Milestone 2", tc_bold), Paragraph("Behavior AI (Isolation Forest) & Sensitive Data AI standalone engines", tc_style), Paragraph("100% Complete", tc_bold)],
+        [Paragraph("Milestone 3", tc_bold), Paragraph("Provenance Knowledge Graph & Multi-Stage Temporal Kill Chain Correlator", tc_style), Paragraph("100% Complete", tc_bold)],
+        [Paragraph("Milestone 4", tc_bold), Paragraph("Multi-Evidence XGBoost Risk Fusion & Supervised Benchmark Comparisons", tc_style), Paragraph("100% Complete", tc_bold)],
+        [Paragraph("Milestone 5", tc_bold), Paragraph("TreeSHAP Local Explainability & 4-Tier Automated Policy Engine", tc_style), Paragraph("100% Complete", tc_bold)],
+        [Paragraph("Milestone 6", tc_bold), Paragraph("Interactive Streamlit Dashboard & Controlled End-to-End Simulation Demo", tc_style), Paragraph("100% Complete", tc_bold)],
     ]
-    t_m = Table(m_data, colWidths=[90, 314, 80])
-    t_m.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, 0), C_SECONDARY),
+    t_milestone = Table(m_table_data, colWidths=[90, 314, 80])
+    t_milestone.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), C_NAVY),
         ('GRID', (0, 0), (-1, -1), 0.5, C_LINE),
-        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, C_BG_LIGHT]),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, C_BG]),
         ('PADDING', (0, 0), (-1, -1), 3),
     ]))
-    story.append(create_slide_box(6, "Progress Against Planned Milestones", [t_m]))
+    story.append(make_slide("Slide 6: Progress Against Planned Milestones", [t_milestone]))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 7
-    # -------------------------------------------------------------------------
+    # Slide 7
     s7 = [
         Paragraph("&bull; <b>PAC Feedback 1:</b> <i>\"Single-evidence anomaly detection yields too many false alarms during legitimate off-hours employee work.\"</i><br/>"
-                  "<b>Action Taken:</b> Integrated contextual weights (role, destination) and fused content sensitivity and temporal correlation, reducing FPR from 5.56% to 0.00%.", bullet_style),
+                  "&rarr; <b>Action Taken:</b> Integrated contextual weights (role, destination) and fused content sensitivity and temporal correlation, reducing FPR from 5.56% to 0.00%.", bullet_style),
         Paragraph("&bull; <b>PAC Feedback 2:</b> <i>\"Explainability must not rely on post-hoc black-box heuristics or hardcoded rules.\"</i><br/>"
-                  "<b>Action Taken:</b> Integrated game-theoretic TreeSHAP computing exact additive feature attributions with natural language narrative generation for each individual incident.", bullet_style),
+                  "&rarr; <b>Action Taken:</b> Integrated game-theoretic TreeSHAP computing exact additive feature attributions with natural language narrative generation for each individual incident.", bullet_style),
         Paragraph("&bull; <b>PAC Feedback 3:</b> <i>\"Provide automated operational mitigation response rather than just a passive risk score.\"</i><br/>"
-                  "<b>Action Taken:</b> Implemented a 4-tier configurable Policy Engine (ALLOW, MONITOR, ALERT, BLOCK) with deterministic overrides for critical credential egress.", bullet_style),
+                  "&rarr; <b>Action Taken:</b> Implemented a 4-tier configurable Policy Engine (ALLOW, MONITOR, ALERT, BLOCK) with deterministic overrides for critical credential egress.", bullet_style),
         Paragraph("&bull; <b>PAC Feedback 4:</b> <i>\"Ensure models are portable across development laptops without mandatory retraining.\"</i><br/>"
-                  "<b>Action Taken:</b> Persisted self-contained, zero-retraining model bundles in saved_models/ with fitted estimators, scalers, and JSON configs.", bullet_style),
+                  "&rarr; <b>Action Taken:</b> Persisted self-contained, zero-retraining model bundles in <code>saved_models/</code> with fitted estimators, scalers, and JSON configs.", bullet_style),
     ]
-    story.append(create_slide_box(7, "PAC Committee Feedback and Actions Taken", s7))
+    story.append(make_slide("Slide 7: PAC Committee Feedback & Actions Taken", s7))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 8
-    # -------------------------------------------------------------------------
+    # Slide 8
     s8 = [
-        Paragraph("&bull; <b>Challenge 1: Telemetry Sparsity in Benchmark Logs:</b> Public datasets (e.g. CERT) lack kernel-level system-call provenance edges.<br/>"
-                  "<b>Proposed Solution:</b> Graceful Degradation Architecture &mdash; NetworkX graph traversal operates on available audit events and gracefully interfaces with DARPA TC Neo4j when available.", bullet_style),
+        Paragraph("&bull; <b>Challenge 1: Telemetry Sparsity in Benchmark Logs:</b> Public datasets lack kernel-level system-call provenance edges.<br/>"
+                  "&rarr; <b>Solution:</b> Implemented Graceful Degradation Architecture &mdash; NetworkX graph traversal operates on available audit events and seamlessly mounts DARPA TC Neo4j logs when present.", bullet_style),
         Paragraph("&bull; <b>Challenge 2: SHAP Computation Overhead in Real-Time Streaming:</b> Real-time explainability can introduce latency.<br/>"
-                  "<b>Proposed Solution:</b> Leveraged optimized C++ TreeSHAP implementation on gradient-boosted decision trees, computing local attributions in under 15ms per session.", bullet_style),
-        Paragraph("&bull; <b>Challenge 3: Avoiding Rigid Hard-Coded Policy Thresholds:</b> Fixed thresholds fail across different corporate risk postures.<br/>"
-                  "<b>Proposed Solution:</b> Externalized policy governance into JSON configuration with an interactive threshold adjustment slider in the Streamlit UI.", bullet_style),
+                  "&rarr; <b>Solution:</b> Leveraged optimized C++ TreeSHAP implementation on gradient-boosted decision trees, computing local attributions in under 15ms per session.", bullet_style),
+        Paragraph("&bull; <b>Challenge 3: Operational Risk of Rigid Policy Thresholds:</b> Fixed boundaries fail across different corporate risk postures.<br/>"
+                  "&rarr; <b>Solution:</b> Externalized policy governance into JSON configuration with live interactive threshold tuning in the Streamlit UI.", bullet_style),
     ]
-    story.append(create_slide_box(8, "Current Challenges and Proposed Solutions", s8))
+    story.append(make_slide("Slide 8: Current Challenges & Proposed Solutions", s8))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 9
-    # -------------------------------------------------------------------------
+    # Slide 9
     s9 = [
-        Paragraph("&bull; <b>Task 1: Live Cloud Deployment:</b> Host the Streamlit dashboard on Streamlit Community Cloud for public live evaluation.", bullet_style),
+        Paragraph("&bull; <b>Task 1: Live Cloud Deployment:</b> Host the Streamlit dashboard on Streamlit Community Cloud for public live demonstration.", bullet_style),
         Paragraph("&bull; <b>Task 2: Real-Time Stream Ingestion:</b> Connect pipeline with live streaming ingestion brokers (Kafka / Syslog / Windows Event Forwarding agent).", bullet_style),
         Paragraph("&bull; <b>Task 3: Graph Neural Network (GNN) Exploration:</b> Conduct comparative ablation testing between GNN embeddings and shortest-path graph traversal.", bullet_style),
-        Paragraph("&bull; <b>Task 4: Active Learning & Feedback Loop:</b> Implement analyst feedback storage (analyst_feedback.json) to dynamically update SHAP feature priors.", bullet_style),
+        Paragraph("&bull; <b>Task 4: Active Learning & Analyst Feedback Loop:</b> Implement analyst feedback storage (<code>analyst_feedback.json</code>) to dynamically update SHAP feature priors.", bullet_style),
     ]
-    story.append(create_slide_box(9, "Work Planned for the Next Phase", s9))
+    story.append(make_slide("Slide 9: Work Planned for the Next Phase", s9))
     story.append(Spacer(1, 6))
 
-    # -------------------------------------------------------------------------
-    # SLIDE 10
-    # -------------------------------------------------------------------------
+    # Slide 10
     s10 = [
-        Paragraph("&bull; <b>Deliverable 1: Core Python Framework:</b> Modular, tested, and containerized LeakMind detection pipeline.", bullet_style),
-        Paragraph("&bull; <b>Deliverable 2: Interactive Demonstration Dashboard:</b> 9-view academic Streamlit dashboard for real-time monitoring and simulated incident investigation.", bullet_style),
-        Paragraph("&bull; <b>Deliverable 3: Empirical Benchmark Reports:</b> Comprehensive evaluation reports with ablation tables, ROC curves, and SHAP waterfalls.", bullet_style),
-        Paragraph("&bull; <b>Deliverable 4: Research Publications & Documentation:</b> Research paper draft and complete technical documentation ready for academic publication/thesis defense.", bullet_style),
+        Paragraph("&bull; <b>Deliverable 1:</b> Production-grade, modular, and containerized LeakMind detection pipeline.", bullet_style),
+        Paragraph("&bull; <b>Deliverable 2:</b> 9-view academic Streamlit dashboard for real-time monitoring and simulated incident investigation.", bullet_style),
+        Paragraph("&bull; <b>Deliverable 3:</b> Comprehensive benchmark evaluation reports with ablation tables, ROC curves, and SHAP waterfalls.", bullet_style),
+        Paragraph("&bull; <b>Deliverable 4:</b> Research paper draft and complete technical documentation ready for academic publication/thesis defense.", bullet_style),
     ]
-    story.append(create_slide_box(10, "Expected Final Outcome and Deliverables", s10))
+    story.append(make_slide("Slide 10: Expected Final Outcomes & Deliverables", s10))
 
     # Build Document
     doc.build(story, canvasmaker=NumberedCanvas)
-    print(f"Successfully generated presentation PDF: {output_pdf_path}")
+    print(f"Generated PDF successfully: {output_pdf_path}")
 
 
 if __name__ == "__main__":
     out_dir = Path("reports")
     out_dir.mkdir(parents=True, exist_ok=True)
-    pdf_p1 = str(out_dir / "ppt_points.pdf")
-    pdf_p2 = str(out_dir / "ppt _points.pdf")
-    build_ppt_pdf(pdf_p1)
-    # Also save with space as requested: ppt _points.pdf
-    build_ppt_pdf(pdf_p2)
+    p1 = str(out_dir / "ppt_points.pdf")
+    p2 = str(out_dir / "ppt _points.pdf")
+    build_outline_pdf(p1)
+    build_outline_pdf(p2)
