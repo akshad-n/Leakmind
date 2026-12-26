@@ -64,9 +64,12 @@ def run_explainability_pipeline(
     print(f"      Feature Count     : {len(feat_cols)}")
     print(f"      Features Order    : {feat_cols}")
 
-    # 2. Build Multi-Evidence Telemetry
-    print("\n[2/4] Assembling Multi-Evidence Telemetry Dataset...")
-    df_fused, _ = build_multimodal_dataset(data_path)
+    # 2. Load Real Multi-Evidence Telemetry (computed by Phase 8 without label conditioning)
+    print("\n[2/4] Loading Real Multi-Evidence Telemetry Matrix...")
+    df_fused, _ = build_multimodal_dataset(
+        data_path=data_path,
+        use_cache=True
+    )
     X = df_fused[feat_cols]
     y = df_fused["insider_label"]
     print(f"      Evaluated Samples : {len(df_fused)} (Normal: {(y == 0).sum()}, Insider: {(y == 1).sum()})")

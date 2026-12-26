@@ -1,206 +1,209 @@
 {
   "report_title": "LeakMind Phase 10 Policy Engine Evaluation Report",
-  "timestamp": "2026-10-09 00:34:03 UTC",
+  "timestamp": "2026-12-26 09:46:31 UTC",
   "active_thresholds": {
-    "allow_threshold": 40.0,
-    "monitor_threshold": 70.0,
-    "alert_threshold": 90.0,
-    "block_threshold": 90.0
+    "allow_threshold": 17.6,
+    "monitor_threshold": 27.0,
+    "alert_threshold": 74.2,
+    "block_threshold": 74.2
   },
   "disclaimer": "Notice: Configurable policy thresholds (40, 70, 90) represent initial heuristic baseline governance boundaries and are explicitly NOT claimed to be optimal.",
-  "total_evaluations": 140,
+  "total_evaluations": 15004,
   "decision_summary": {
-    "ALLOW": 70,
-    "MONITOR": 0,
-    "ALERT / APPROVAL": 1,
-    "BLOCK": 69
+    "ALLOW": 12698,
+    "MONITOR": 503,
+    "ALERT / APPROVAL": 1326,
+    "BLOCK": 477
   },
   "rule_summary": {
-    "RULE_CRITICAL_EGRESS_BLOCK": 40,
-    "RULE_HIGH_RISK_BLOCK": 29,
-    "RULE_ELEVATED_RISK_ALERT_APPROVAL": 1,
-    "RULE_LOW_RISK_ALLOW": 70
+    "RULE_LOW_RISK_ALLOW": 12698,
+    "RULE_MODERATE_RISK_MONITOR": 503,
+    "RULE_SENSITIVE_EGRESS_APPROVAL": 594,
+    "RULE_ELEVATED_RISK_ALERT_APPROVAL": 732,
+    "RULE_HIGH_RISK_BLOCK": 286,
+    "RULE_AFTER_HOURS_USB_BLOCK": 178,
+    "RULE_CRITICAL_EGRESS_BLOCK": 13
   },
   "sample_evaluations": [
     {
-      "user": "AAM0658",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.0,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.0%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "AJR0932",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.16,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.2%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "BDV0168",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 0.57,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (0.6%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "BIH0745",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
-      "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "user": "AAE0190",
+      "risk": 0.98,
+      "sensitivity": "MEDIUM",
+      "destination": "Internal Corporate Network",
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.0%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "BLS0678",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.71,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.7%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "BTL0226",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.3,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.3%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "CAH0936",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
-      "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "user": "AAE0190",
+      "risk": 1.23,
+      "sensitivity": "LOW",
+      "destination": "Internal Corporate Network",
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.2%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "DCH0843",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.4,
+      "sensitivity": "HIGH",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.4%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "EHB0824",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
-      "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "user": "AAE0190",
+      "risk": 1.14,
+      "sensitivity": "MEDIUM",
+      "destination": "Internal Corporate Network",
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.1%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "EHD0584",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
-      "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "user": "AAE0190",
+      "risk": 1.46,
+      "sensitivity": "MEDIUM",
+      "destination": "Internal Corporate Network",
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.5%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "FMG0527",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 0.56,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (0.6%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "FTM0406",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.19,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.2%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "GHL0460",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.11,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.1%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "HJB0742",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 1.16,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.2%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "JMB0308",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 0.99,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.0%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "JRG0207",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 0.62,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (0.6%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "KLH0596",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 2.04,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (2.0%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "KPC0073",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
-      "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "user": "AAE0190",
+      "risk": 0.99,
+      "sensitivity": "MEDIUM",
+      "destination": "Internal Corporate Network",
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.0%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "LJR0523",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
+      "user": "AAE0190",
+      "risk": 0.97,
+      "sensitivity": "MEDIUM",
       "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (1.0%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     },
     {
-      "user": "LQC0479",
-      "risk": 97.9,
-      "sensitivity": "CRITICAL",
-      "destination": "External Cloud",
-      "decision": "BLOCK",
-      "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "reason": "Risk score (97.9%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "user": "AAF0535",
+      "risk": 6.09,
+      "sensitivity": "MEDIUM",
+      "destination": "USB Removable Storage",
+      "decision": "ALLOW",
+      "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
+      "reason": "Risk score (6.1%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     }
   ]
 }

@@ -319,9 +319,9 @@ def build_pdf(output_pdf_path: str):
 
     datasets_table = [
         [Paragraph("Dataset Name", table_header), Paragraph("Source / Version", table_header), Paragraph("Role in LeakMind", table_header), Paragraph("Scope & Size", table_header)],
-        [Paragraph("CERT Insider Threat", table_cell_bold), Paragraph("CMU SEI (r4.2 & r1)", table_cell), Paragraph("Primary user baseline & telemetry", table_cell), Paragraph("Hundreds of thousands of audit events across logon, http, device, file, email", table_cell)],
-        [Paragraph("CERT Answer Keys", table_cell_bold), Paragraph("CMU SEI Ground Truth", table_cell), Paragraph("Supervised benchmark evaluation", table_cell), Paragraph("140 enterprise evaluation scenarios (70 confirmed attacks, 70 benign baselines)", table_cell)],
-        [Paragraph("Sensitive Data Corpus", table_cell_bold), Paragraph("Curated PII/PCI/Credentials", table_cell), Paragraph("Sensitive Data AI training & eval", table_cell), Paragraph("50 multi-class text samples (SSN, IBAN, API keys, credentials, business docs)", table_cell)],
+        [Paragraph("CERT Insider Threat", table_cell_bold), Paragraph("CMU SEI (r4.2 unified)", table_cell), Paragraph("Primary user baseline & telemetry", table_cell), Paragraph("Full r4.2 logon, device, file, email, http & LDAP (994 users; 244,657 normal train rows)", table_cell)],
+        [Paragraph("CERT r4.2 Cohort", table_cell_bold), Paragraph("CMU SEI Ground Truth", table_cell), Paragraph("User-disjoint GroupKFold evaluation", table_cell), Paragraph("15,004 user-days (13,640 normal, 1,364 insider; 10:1 imbalanced; all 70 insiders)", table_cell)],
+        [Paragraph("Sensitive Data Corpus", table_cell_bold), Paragraph("ai4privacy/pii-masking-300k + curated", table_cell), Paragraph("Sensitive Data AI training & eval", table_cell), Paragraph("10,000 balanced English samples (2,500 per tier: LOW, MEDIUM, HIGH, CRITICAL)", table_cell)],
         [Paragraph("Controlled Kill Chain", table_cell_bold), Paragraph("Synthetic attack sequence", table_cell), Paragraph("End-to-end integration demo", table_cell), Paragraph("Multi-stage insider attack (Alice) vs. routine day worker baseline (Bob)", table_cell)],
     ]
     t_data = Table(datasets_table, colWidths=[100, 95, 115, 194])
@@ -381,7 +381,7 @@ def build_pdf(output_pdf_path: str):
             Paragraph("6. Explainability", table_cell_bold),
             Paragraph("TreeSHAP", table_cell),
             Paragraph("shap", table_cell),
-            Paragraph("Exact game-theoretic local feature attributions. Base expected value = 0.0186.", table_cell),
+            Paragraph("Exact game-theoretic local feature attributions. Base expected value = -2.3026 (log-odds on 10:1 r4.2).", table_cell),
             Paragraph("SHAP Values, Positive & Negative Drivers", table_cell)
         ],
         [
@@ -441,22 +441,22 @@ def build_pdf(output_pdf_path: str):
 
     story.append(Paragraph(
         "LeakMind implements <b>TreeSHAP</b> to compute exact Shapley attributions for each prediction. "
-        "Across the complete enterprise evaluation cohort (N = 140 ground-truth scenarios), global feature importance is ranked as follows:",
+        "Across the complete CERT r4.2 evaluation cohort (N = 15,004 user-days, 994 users), global feature importance is ranked as follows:",
         body_style
     ))
 
     shap_table = [
         [Paragraph("Rank", table_header), Paragraph("Feature Name", table_header), Paragraph("Semantic Label", table_header), Paragraph("Mean |SHAP|", table_header), Paragraph("Relative Importance", table_header), Paragraph("Primary Direction", table_header)],
-        [Paragraph("1", table_cell_bold), Paragraph("sensitivity_risk", table_cell), Paragraph("Sensitive file access", table_cell), Paragraph("1.3584", table_cell_bold), Paragraph("35.05%", table_cell_bold), Paragraph("Risk Mitigator / Driver", table_cell)],
-        [Paragraph("2", table_cell_bold), Paragraph("leakage_chain_score", table_cell), Paragraph("Multi-stage leakage chain", table_cell), Paragraph("1.2558", table_cell_bold), Paragraph("32.41%", table_cell_bold), Paragraph("Risk Mitigator / Driver", table_cell)],
-        [Paragraph("3", table_cell_bold), Paragraph("graph_risk", table_cell), Paragraph("Provenance graph risk", table_cell), Paragraph("0.6793", table_cell_bold), Paragraph("17.53%", table_cell_bold), Paragraph("Risk Mitigator / Driver", table_cell)],
-        [Paragraph("4", table_cell_bold), Paragraph("historical_user_risk", table_cell), Paragraph("Historical activity deviation", table_cell), Paragraph("0.3492", table_cell), Paragraph("9.01%", table_cell), Paragraph("Risk Driver", table_cell)],
-        [Paragraph("5", table_cell_bold), Paragraph("usb_activity", table_cell), Paragraph("USB device activity", table_cell), Paragraph("0.0847", table_cell), Paragraph("2.19%", table_cell), Paragraph("Risk Driver", table_cell)],
-        [Paragraph("6", table_cell_bold), Paragraph("behavior_risk", table_cell), Paragraph("Behavioral anomaly score", table_cell), Paragraph("0.0793", table_cell), Paragraph("2.05%", table_cell), Paragraph("Risk Driver", table_cell)],
-        [Paragraph("7", table_cell_bold), Paragraph("after_hours_activity", table_cell), Paragraph("After-hours behavior", table_cell), Paragraph("0.0380", table_cell), Paragraph("0.98%", table_cell), Paragraph("Risk Driver", table_cell)],
-        [Paragraph("8", table_cell_bold), Paragraph("external_destination", table_cell), Paragraph("External cloud destination", table_cell), Paragraph("0.0275", table_cell), Paragraph("0.71%", table_cell), Paragraph("Risk Driver", table_cell)],
-        [Paragraph("9", table_cell_bold), Paragraph("destination_risk", table_cell), Paragraph("Untrusted destination risk", table_cell), Paragraph("0.0035", table_cell), Paragraph("0.09%", table_cell), Paragraph("Risk Driver", table_cell)],
-        [Paragraph("10", table_cell_bold), Paragraph("new_device", table_cell), Paragraph("New device connection", table_cell), Paragraph("0.0000", table_cell), Paragraph("0.00%", table_cell), Paragraph("Contextual", table_cell)],
+        [Paragraph("1", table_cell_bold), Paragraph("usb_activity", table_cell), Paragraph("USB device activity", table_cell), Paragraph("1.3750", table_cell_bold), Paragraph("39.65%", table_cell_bold), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("2", table_cell_bold), Paragraph("historical_user_risk", table_cell), Paragraph("Log-scaled activity deviation", table_cell), Paragraph("0.7886", table_cell_bold), Paragraph("22.74%", table_cell_bold), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("3", table_cell_bold), Paragraph("behavior_risk", table_cell), Paragraph("Behavioral anomaly score", table_cell), Paragraph("0.5214", table_cell_bold), Paragraph("15.03%", table_cell_bold), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("4", table_cell_bold), Paragraph("graph_risk", table_cell), Paragraph("Provenance graph risk", table_cell), Paragraph("0.2907", table_cell), Paragraph("8.38%", table_cell), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("5", table_cell_bold), Paragraph("destination_risk", table_cell), Paragraph("Untrusted destination risk", table_cell), Paragraph("0.1919", table_cell), Paragraph("5.53%", table_cell), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("6", table_cell_bold), Paragraph("after_hours_activity", table_cell), Paragraph("After-hours behavior", table_cell), Paragraph("0.1253", table_cell), Paragraph("3.61%", table_cell), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("7", table_cell_bold), Paragraph("sensitivity_risk", table_cell), Paragraph("Sensitive URL/content access", table_cell), Paragraph("0.0581", table_cell), Paragraph("1.68%", table_cell), Paragraph("Risk Driver", table_cell)],
+        [Paragraph("8", table_cell_bold), Paragraph("external_destination", table_cell), Paragraph("External cloud/leak domain", table_cell), Paragraph("0.0569", table_cell), Paragraph("1.64%", table_cell), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("9", table_cell_bold), Paragraph("leakage_chain_score", table_cell), Paragraph("Multi-stage leakage chain", table_cell), Paragraph("0.0402", table_cell), Paragraph("1.16%", table_cell), Paragraph("Risk Mitigator", table_cell)],
+        [Paragraph("10", table_cell_bold), Paragraph("new_device", table_cell), Paragraph("New device connection", table_cell), Paragraph("0.0201", table_cell), Paragraph("0.58%", table_cell), Paragraph("Risk Mitigator", table_cell)],
     ]
     t_shap = Table(shap_table, colWidths=[30, 110, 120, 70, 85, 89])
     t_shap.setStyle(TableStyle([
@@ -466,6 +466,11 @@ def build_pdf(output_pdf_path: str):
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, C_BG_LIGHT]),
     ]))
     story.append(t_shap)
+    story.append(Paragraph(
+        "<i>Demo trace: INSIDER_ALICE final risk 77.6% (BLOCK, RULE_CRITICAL_EGRESS_BLOCK &gt; 74.2%); "
+        "NORMAL_BOB final risk 4.1% (sensitivity 15.2% LOW, ALLOW).</i>",
+        body_style
+    ))
     story.append(Spacer(1, 8))
 
     # =========================================================================
@@ -474,14 +479,14 @@ def build_pdf(output_pdf_path: str):
     story.append(Paragraph("7. Empirical Benchmark Results & Ablation Study", h1_style))
     story.append(HRFlowable(width="100%", thickness=1, color=C_ACCENT, spaceBefore=1, spaceAfter=5))
 
-    story.append(Paragraph("<b>Model Architecture Comparison (N = 35 Independent Holdout Test Set):</b>", h2_style))
+    story.append(Paragraph("<b>Model Architecture Comparison (CERT r4.2 User-Disjoint 5-Fold GroupKFold, N = 15,004; 10:1 imbalanced):</b>", h2_style))
     comp_table = [
-        [Paragraph("Model Architecture", table_header), Paragraph("Accuracy", table_header), Paragraph("Precision", table_header), Paragraph("Recall", table_header), Paragraph("F1-Score", table_header), Paragraph("ROC-AUC", table_header), Paragraph("FPR", table_header)],
-        [Paragraph("Logistic Regression", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("0.00%", table_cell)],
-        [Paragraph("Random Forest", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("0.00%", table_cell)],
-        [Paragraph("XGBoost (Production)", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("0.00%", table_cell_bold)],
+        [Paragraph("Model Architecture", table_header), Paragraph("Acc", table_header), Paragraph("Prec", table_header), Paragraph("Rec", table_header), Paragraph("F1", table_header), Paragraph("ROC-AUC", table_header), Paragraph("PR-AUC", table_header), Paragraph("FPR", table_header)],
+        [Paragraph("Logistic Regression (thr 0.25)", table_cell), Paragraph("0.8798", table_cell), Paragraph("0.3966", table_cell), Paragraph("0.6173", table_cell), Paragraph("0.4829", table_cell), Paragraph("0.8754", table_cell), Paragraph("0.4356", table_cell), Paragraph("9.39%", table_cell)],
+        [Paragraph("Random Forest (thr 0.31)", table_cell), Paragraph("0.9154", table_cell), Paragraph("0.5273", table_cell), Paragraph("0.6730", table_cell), Paragraph("0.5913", table_cell), Paragraph("0.9256", table_cell), Paragraph("0.6393", table_cell), Paragraph("6.03%", table_cell)],
+        [Paragraph("XGBoost, spw=1.0 (thr 0.27)", table_cell_bold), Paragraph("0.9232", table_cell_bold), Paragraph("0.5628", table_cell_bold), Paragraph("0.6935", table_cell_bold), Paragraph("0.6213", table_cell_bold), Paragraph("0.9335", table_cell_bold), Paragraph("0.6816", table_cell_bold), Paragraph("5.39%", table_cell_bold)],
     ]
-    t_comp = Table(comp_table, colWidths=[120, 60, 60, 60, 64, 70, 70])
+    t_comp = Table(comp_table, colWidths=[124, 52, 52, 52, 52, 60, 60, 52])
     t_comp.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), C_SECONDARY),
         ('PADDING', (0, 0), (-1, -1), 3),
@@ -491,16 +496,16 @@ def build_pdf(output_pdf_path: str):
     story.append(t_comp)
     story.append(Spacer(1, 6))
 
-    story.append(Paragraph("<b>Incremental Evidence Ablation Study:</b>", h2_style))
+    story.append(Paragraph("<b>Incremental Evidence Ablation Study (User-Disjoint 5-Fold GroupKFold, N = 15,004):</b>", h2_style))
     ablation_table = [
-        [Paragraph("Configuration", table_header), Paragraph("Evidence Included", table_header), Paragraph("Accuracy", table_header), Paragraph("Precision", table_header), Paragraph("Recall", table_header), Paragraph("F1", table_header), Paragraph("False Positive Rate", table_header)],
-        [Paragraph("1. Behavior Only", table_cell_bold), Paragraph("Isolation Forest alone (5 features)", table_cell), Paragraph("0.9714", table_cell), Paragraph("0.9444", table_cell), Paragraph("1.0000", table_cell), Paragraph("0.9714", table_cell), Paragraph("5.56% (1 False Alarm)", table_cell_bold)],
-        [Paragraph("2. Behavior + Sensitivity", table_cell), Paragraph("+ Sensitive Content TF-IDF (6 features)", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("0.00% (0 False Alarms)", table_cell)],
-        [Paragraph("3. Behavior + Sens + Graph", table_cell), Paragraph("+ Provenance Knowledge Graph (9 features)", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("0.00% (0 False Alarms)", table_cell)],
-        [Paragraph("4. All Evidence + Temporal", table_cell), Paragraph("+ Multi-Stage Kill Chain (10 features)", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("1.0000", table_cell), Paragraph("0.00% (0 False Alarms)", table_cell)],
-        [Paragraph("5. Full XGBoost Pipeline", table_cell_bold), Paragraph("Complete Calibrated Pipeline (10 features)", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("1.0000", table_cell_bold), Paragraph("0.00% (0 False Alarms)", table_cell_bold)],
+        [Paragraph("Configuration", table_header), Paragraph("Evidence Included", table_header), Paragraph("Acc", table_header), Paragraph("F1", table_header), Paragraph("ROC-AUC", table_header), Paragraph("PR-AUC", table_header), Paragraph("FPR (FP Count)", table_header)],
+        [Paragraph("1. Behavior Only", table_cell_bold), Paragraph("Behavior + context (5 feats)", table_cell), Paragraph("0.8896", table_cell), Paragraph("0.5783", table_cell), Paragraph("0.9197", table_cell), Paragraph("0.5272", table_cell), Paragraph("10.48% (1,429 FP)", table_cell_bold)],
+        [Paragraph("2. Behavior + Sensitivity", table_cell), Paragraph("+ ai4privacy PII/content (6 feats)", table_cell), Paragraph("0.8994", table_cell), Paragraph("0.5773", table_cell), Paragraph("0.9194", table_cell), Paragraph("0.5443", table_cell), Paragraph("8.63% (1,177 FP)", table_cell)],
+        [Paragraph("3. Behavior + Sens + Graph", table_cell), Paragraph("+ Provenance Graph (9 feats)", table_cell), Paragraph("0.9043", table_cell), Paragraph("0.5941", table_cell), Paragraph("0.9263", table_cell), Paragraph("0.6311", table_cell), Paragraph("8.23% (1,123 FP)", table_cell)],
+        [Paragraph("4. All Evidence + Temporal", table_cell), Paragraph("+ Kill Chain Rules, RF (10 feats)", table_cell), Paragraph("0.9154", table_cell), Paragraph("0.5913", table_cell), Paragraph("0.9256", table_cell), Paragraph("0.6393", table_cell), Paragraph("6.03% (823 FP)", table_cell)],
+        [Paragraph("5. Full XGBoost Pipeline", table_cell_bold), Paragraph("Complete Pipeline (10 feats)", table_cell_bold), Paragraph("0.9232", table_cell_bold), Paragraph("0.6213", table_cell_bold), Paragraph("0.9335", table_cell_bold), Paragraph("0.6816", table_cell_bold), Paragraph("5.39% (735 FP)", table_cell_bold)],
     ]
-    t_abl = Table(ablation_table, colWidths=[105, 125, 50, 50, 50, 44, 80])
+    t_abl = Table(ablation_table, colWidths=[105, 118, 44, 44, 53, 53, 87])
     t_abl.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, 0), C_SECONDARY),
         ('PADDING', (0, 0), (-1, -1), 3),
@@ -508,6 +513,13 @@ def build_pdf(output_pdf_path: str):
         ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, C_BG_LIGHT]),
     ]))
     story.append(t_abl)
+    story.append(Paragraph(
+        "<i>Notes: Unified CERT r4.2 (zero placeholders, zero label conditioning). Phase 4 (3,804 user-disjoint test rows): IF PR-AUC 0.3222 "
+        "vs. Context-Aware PR-AUC 0.5142 (Rec 0.8801). Phase 5 (10,000 balanced rows, 5-fold OOF): Rule F1 0.3413 vs. Hybrid F1 0.5827 "
+        "(CRITICAL precision 0.8079). Phase 7 (15,004 rows): trigger rate 43.59% on r4.2-1 vs. 0.73% on normal. "
+        "Policy batch (thresholds 17.6/27.0/74.2): 12,698 ALLOW, 503 MONITOR, 1,326 ALERT, 477 BLOCK.</i>",
+        body_style
+    ))
     story.append(Spacer(1, 8))
 
     # =========================================================================

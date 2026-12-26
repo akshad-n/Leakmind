@@ -11,6 +11,5 @@
     "new_device",
     "external_destination"
   ],
-  "feature_count": 10,
-  "description": "Multi-Evidence Risk Fusion Feature Ordering"
+  "feature_count": 10
 }

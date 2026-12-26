@@ -210,6 +210,7 @@ class DataSensitivityClassifier(BaseSensitivityDetector):
         self.classifier = LogisticRegression(
             C=1.5,
             max_iter=300,
+            class_weight="balanced",
             random_state=42
         )
         self.classifier.fit(X_vec, labels)
@@ -282,32 +283,38 @@ class DataSensitivityClassifier(BaseSensitivityDetector):
         # 2. Lightweight Classifier Inference
         ml_pred = None
         ml_probs = {}
+        tfidf_nnz = 0
         if self.is_trained and self.vectorizer is not None and self.classifier is not None:
             try:
                 vec = self.vectorizer.transform([text])
-                ml_pred = str(self.classifier.predict(vec)[0])
-                probs = self.classifier.predict_proba(vec)[0]
-                ml_probs = {str(c): float(p) for c, p in zip(self.classifier.classes_, probs)}
+                tfidf_nnz = int(vec.nnz)
+                if tfidf_nnz > 0:
+                    ml_pred = str(self.classifier.predict(vec)[0])
+                    probs = self.classifier.predict_proba(vec)[0]
+                    ml_probs = {str(c): float(p) for c, p in zip(self.classifier.classes_, probs)}
             except Exception:
                 ml_pred = None
 
         # 3. Calibrated Hybrid Score Fusion
+        # Strict confidence thresholds prevent regex-free TF-IDF overlaps from escalating benign text.
         if rule_score >= 85.0:
             final_score = rule_score
         elif rule_score >= 40.0:
-            final_score = max(rule_score, 70.0 if ml_pred in ["HIGH", "CRITICAL"] else rule_score)
+            final_score = rule_score
         else:
-            # When no strong regex triggered, evaluate ML semantic context
-            if ml_pred == "LOW":
-                final_score = round(15.0 * (1.0 - ml_probs.get("LOW", 0.5)), 2)
-            elif ml_pred == "MEDIUM":
-                final_score = round(35.0 + 15.0 * ml_probs.get("MEDIUM", 0.5), 2)
-            elif ml_pred == "HIGH":
-                final_score = round(65.0 + 15.0 * ml_probs.get("HIGH", 0.5), 2)
-            elif ml_pred == "CRITICAL":
-                final_score = round(85.0 + 10.0 * ml_probs.get("CRITICAL", 0.5), 2)
-            else:
+            if tfidf_nnz < 3 or not ml_probs:
                 final_score = rule_score
+            else:
+                top_cls = max(ml_probs, key=ml_probs.get)
+                p_top = ml_probs[top_cls]
+                if top_cls == "CRITICAL" and p_top >= 0.75:
+                    final_score = round(85.0 + 10.0 * p_top, 2)
+                elif top_cls == "HIGH" and p_top >= 0.70:
+                    final_score = round(60.0 + 20.0 * p_top, 2)
+                elif top_cls == "MEDIUM" and p_top >= 0.60:
+                    final_score = round(30.0 + 20.0 * p_top, 2)
+                else:
+                    final_score = round(min(25.0, 20.0 * (1.0 - ml_probs.get("LOW", 0.5))), 2)
 
         final_score = round(float(np.clip(final_score, 0.0, 100.0)), 2)
 

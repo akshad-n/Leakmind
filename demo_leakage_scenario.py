@@ -121,7 +121,8 @@ def run_controlled_demo():
     print(f"2. Preprocessing & Context   : After-Hours={alice_result.feature_vector['after_hours_activity']}, USB={alice_result.feature_vector['usb_activity']}, Dest={alice_result.feature_vector['external_destination']}")
     print(f"3. Behavior AI Engine        : Risk Score = {alice_result.behavior_risk:.1f}% (Anomaly Score = {alice_result.raw_anomaly_score:.3f})")
     print(f"4. Sensitive Data AI Engine  : Sensitivity Score = {alice_result.sensitivity_risk:.1f}% | Tier = {alice_result.sensitivity_level}")
-    print(f"   -> Sensitive Findings     : {len(alice_result.sensitive_findings)} high-critical markers (SSN, IBAN, AWS Keys, Salaries)")
+    findings_summary = ", ".join(f.split(" (")[0] for f in alice_result.sensitive_findings) if alice_result.sensitive_findings else "None"
+    print(f"   -> Sensitive Findings     : {len(alice_result.sensitive_findings)} markers ({findings_summary})")
     print(f"5. Provenance Graph Engine   : Graph Risk = {alice_result.graph_risk:.1f}% | Paths = {alice_result.suspicious_paths_count} suspicious exfiltration vectors")
     print(f"6. Temporal Correlation      : Leakage Chain Score = {alice_result.leakage_chain_score:.1f}% (ID: {alice_result.incident_id})")
     print(f"   -> Causal Kill-Chain Path : {' -> '.join(alice_result.leakage_path)}")

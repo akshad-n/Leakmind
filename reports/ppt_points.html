@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LeakMind — PAC Presentation Slide-by-Slide Outline</title>
+  <style>
+    :root {
+      --primary: #1E3A8A;
+      --secondary: #0F172A;
+      --accent: #0284C7;
+      --text: #1E293B;
+      --muted: #64748B;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --border: #E2E8F0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      background: linear-gradient(135deg, #1E3A8A 0%, #0F172A 100%);
+      color: white;
+      padding: 24px 28px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      font-size: 13px;
+      color: #93C5FD;
+    }
+    .meta-bar {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #CBD5E1;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 8px;
+    }
+    .slide-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      page-break-inside: avoid;
+    }
+    .slide-header {
+      background: #1E3A8A;
+      color: white;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slide-body {
+      padding: 18px 22px;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .slide-body h4 {
+      color: var(--primary);
+      font-size: 13.5px;
+      margin: 10px 0 6px 0;
+    }
+    .slide-body ul {
+      list-style-type: disc;
+      padding-left: 20px;
+      margin-bottom: 8px;
+    }
+    .slide-body li {
+      margin-bottom: 5px;
+    }
+    .slide-body li strong {
+      color: var(--secondary);
+    }
+    .nested-list {
+      list-style-type: circle;
+      padding-left: 20px;
+      margin-top: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 12px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th {
+      background: #1E3A8A;
+      color: white;
+      font-weight: 600;
+    }
+    tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-success {
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .print-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      float: right;
+      margin-top: -38px;
+    }
+    .print-btn:hover {
+      background: #0369A1;
+    }
+    @media print {
+      body {
+        padding: 0;
+        background: white;
+      }
+      .print-btn {
+        display: none;
+      }
+      .slide-card {
+        border: 1px solid #CBD5E1;
+        box-shadow: none;
+        margin-bottom: 16px;
+        page-break-inside: avoid;
+      }
+      header {
+        box-shadow: none;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>PAC Presentation Slide-by-Slide Outline</h1>
+      <p>LeakMind: An Explainable Multi-Evidence Framework for Data-Leakage Detection and Policy-Aware Response</p>
+      <div class="meta-bar">
+        <span>Project Advisory Committee (PAC) Defense Review</span>
+        <span>Phases 1–11 Complete • Oct 2026</span>
+      </div>
+      <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </header>
+
+    <!-- Slide 1 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 1: PROJECT TITLE &amp; OBJECTIVES</span>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>Project Title:</strong> LeakMind: An Explainable Multi-Evidence Framework for Data-Leakage Detection and Policy-Aware Response</li>
+          <li><strong>Primary Objective:</strong> Build an integrated security framework that detects, attributes, explains, and mitigates multi-stage enterprise data exfiltration.</li>
+        </ul>
+        <h4>Specific Objectives:</h4>
+        <ul class="nested-list">
+          <li>Ingest and preprocess multi-source enterprise logs (Logon, Device, File, HTTP, Email).</li>
+          <li>Combine 4 heterogeneous evidence streams: Behavior AI, Sensitive Data AI, Provenance Graph, and Temporal Correlation.</li>
+          <li>Eliminate false alarms produced by single-point anomaly detectors on benign employee work.</li>
+          <li>Provide mathematical, game-theoretic explainability using SHAP for SOC analysts.</li>
+          <li>Enforce automated, policy-governed mitigations (<strong>ALLOW</strong>, <strong>MONITOR</strong>, <strong>ALERT</strong>, <strong>BLOCK</strong>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 2 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 2: PROBLEM STATEMENT &amp; PROPOSED SOLUTION</span>
+      </div>
+      <div class="slide-body">
+        <h4>The Core Problem:</h4>
+        <ul>
+          <li><strong>High False Positive Rates (FPR):</strong> Conventional UEBA detectors flag routine employee behaviors (working late, bulk file copy) as insider threats.</li>
+          <li><strong>Detection Blindspots:</strong> Traditional regex/DLP tools fail to detect multi-stage exfiltration where legitimate read access is followed hours later by USB or cloud staging.</li>
+          <li><strong>Black-Box Opacity:</strong> Deep learning models lack auditable explanations needed for legal compliance and analyst trust.</li>
+        </ul>
+        <h4>LeakMind's Proposed Solution:</h4>
+        <ul>
+          <li><strong>Multi-Evidence Reasoning:</strong> Concurrently evaluates user behavior, content sensitivity, provenance reachability, and temporal kill chains.</li>
+          <li><strong>Supervised XGBoost Fusion:</strong> Captures non-linear evidence interactions to output calibrated risk probabilities (0% – 100%).</li>
+          <li><strong>Game-Theoretic SHAP Attributions:</strong> Decomposes each decision into exact positive risk drivers and negative mitigating factors.</li>
+          <li><strong>Configurable Policy Governance:</strong> Translates continuous risk into 4 operational security responses.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 3 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 3: WORK COMPLETED TILL DATE (PHASES 1–11)</span>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>Phases 1–3 (Data &amp; Features):</strong> Ingested CMU CERT r4.2/r1 logs, engineered 18 behavioral/context features over daily sliding windows.</li>
+          <li><strong>Phase 4 (Behavior AI):</strong> Developed Context-Aware Isolation Forest with role clearance and after-hours frequency weighting.</li>
+          <li><strong>Phase 5 (Sensitive Data AI):</strong> Built dual-stage hybrid NLP classifier trained on 10,000 balanced samples (<code>ai4privacy/pii-masking-300k</code> + curated secrets; 5-fold OOF Acc 59.7%, Weighted F1 58.3%, <code>CRITICAL</code> precision 80.8% vs. Rule F1 34.1%).</li>
+          <li><strong>Phase 6 (Provenance Graph):</strong> Implemented NetworkX directed multigraph tracking process-to-file-to-egress reachability.</li>
+          <li><strong>Phase 7 (Temporal Correlator):</strong> Built multi-stage kill chain automaton scoring sequential attack progression with time-decay penalties.</li>
+          <li><strong>Phase 8 (Risk Fusion):</strong> Trained and benchmarked XGBoost against Random Forest and Logistic Regression on 15,004 unified <code>CERT r4.2</code> user-days (994 users, user-disjoint 5-fold <code>GroupKFold</code>).</li>
+          <li><strong>Phase 9 (SHAP Explainability):</strong> Implemented TreeSHAP generating waterfall attributions and natural-language narrative reports.</li>
+          <li><strong>Phase 10 (Policy Engine):</strong> Built 4-tier decision gate (ALLOW, MONITOR, ALERT, BLOCK) with deterministic credential override rules.</li>
+          <li><strong>Phase 11 (Pipeline &amp; Dashboard):</strong> Built master orchestrator and an interactive 9-view Streamlit dashboard for academic demonstration.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 4 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 4: METHODOLOGY &amp; SYSTEM ARCHITECTURE</span>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>Stage 1 (Preprocessing):</strong> Raw enterprise logs &rarr; Timestamp normalization &rarr; Sessionization &rarr; Feature scaling.</li>
+          <li><strong>Stage 2 (Four Evidence Streams):</strong>
+            <ul class="nested-list">
+              <li>Behavior AI &rarr; <code>behavior_risk</code> (0–100)</li>
+              <li>Sensitive Data AI &rarr; <code>sensitivity_risk</code> (0–100)</li>
+              <li>Provenance Graph &rarr; <code>graph_risk</code> (0–100)</li>
+              <li>Temporal Correlator &rarr; <code>leakage_chain_score</code> (0–100)</li>
+            </ul>
+          </li>
+          <li><strong>Stage 3 (Risk Fusion):</strong> XGBoost evaluates a 10-feature vector &rarr; Calibrated Risk Score (0.0% – 100.0%).</li>
+          <li><strong>Stage 4 (SHAP Explainability):</strong> TreeExplainer calculates exact local Shapley values &phi;<sub>i</sub>(x) for positive risk drivers and mitigators.</li>
+          <li><strong>Stage 5 (Policy Enforcement):</strong> Evaluates risk, sensitivity level, destination, and context &rarr; Triggers ALLOW, MONITOR, ALERT, or BLOCK.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 5 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 5: IMPLEMENTATION &amp; EXPERIMENTAL RESULTS</span>
+      </div>
+      <div class="slide-body">
+        <h4>Model Benchmark Comparison (CERT r4.2 User-Disjoint 5-Fold GroupKFold, N = 15,004; 10:1 imbalanced):</h4>
+        <ul>
+          <li><strong>Logistic Regression:</strong> Acc: 0.8798 | F1: 0.4829 | ROC-AUC: 0.8754 | PR-AUC: 0.4356 | FPR: 9.39%</li>
+          <li><strong>Random Forest:</strong> Acc: 0.9154 | F1: 0.5913 | ROC-AUC: 0.9256 | PR-AUC: 0.6393 | FPR: 6.03%</li>
+          <li><strong>XGBoost (Production, spw=1.0, thr=0.27):</strong> Acc: <strong>0.9232</strong> | P: <strong>0.5628</strong> | R: <strong>0.6935</strong> | F1: <strong>0.6213</strong> | ROC-AUC: <strong>0.9335</strong> | PR-AUC: <strong>0.6816</strong> | FPR: <strong>5.39%</strong></li>
+        </ul>
+        <h4>Incremental Evidence Ablation Findings (User-Disjoint 5-Fold GroupKFold, N = 15,004):</h4>
+        <ul>
+          <li><strong>Behavior AI Only:</strong> PR-AUC <strong>0.5272</strong> | F1 0.5783 | <strong>10.48% FPR (1,429 false alarms)</strong>.</li>
+          <li><strong>+ Sensitive Data + Provenance:</strong> PR-AUC <strong>0.6311</strong> (+0.1039) | F1 0.5941 | <strong>8.23% FPR (1,123 false alarms)</strong>.</li>
+          <li><strong>All 4 Evidence Sources (XGBoost):</strong> PR-AUC <strong>0.6816</strong> (+0.1544) | F1 <strong>0.6213</strong> | <strong>5.39% FPR (735 false alarms &mdash; 48.6% reduction)</strong>.</li>
+        </ul>
+        <h4>Global Feature Importance (SHAP Ranking):</h4>
+        <p>1. USB Activity (39.65%) &bull; 2. Historical User Deviation (22.74%) &bull; 3. Behavioral Anomaly Risk (15.03%) &bull; 4. Provenance Graph Risk (8.38%) &bull; 5. Destination Egress Risk (5.53%).</p>
+      </div>
+    </div>
+
+    <!-- Slide 6 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 6: PROGRESS AGAINST PLANNED MILESTONES</span>
+      </div>
+      <div class="slide-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Milestone</th>
+              <th>Scope &amp; Deliverable</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Milestone 1</strong></td>
+              <td>Dataset Ingestion, Preprocessing &amp; Daily Feature Extraction</td>
+              <td><span class="badge badge-success">100% Complete</span></td>
+            </tr>
+            <tr>
+              <td><strong>Milestone 2</strong></td>
+              <td>Behavior AI (Isolation Forest) &amp; Sensitive Data AI standalone engines</td>
+              <td><span class="badge badge-success">100% Complete</span></td>
+            </tr>
+            <tr>
+              <td><strong>Milestone 3</strong></td>
+              <td>Provenance Knowledge Graph &amp; Multi-Stage Temporal Kill Chain Correlator</td>
+              <td><span class="badge badge-success">100% Complete</span></td>
+            </tr>
+            <tr>
+              <td><strong>Milestone 4</strong></td>
+              <td>Multi-Evidence XGBoost Risk Fusion &amp; Supervised Benchmark Comparisons</td>
+              <td><span class="badge badge-success">100% Complete</span></td>
+            </tr>
+            <tr>
+              <td><strong>Milestone 5</strong></td>
+              <td>TreeSHAP Local Explainability &amp; 4-Tier Automated Policy Engine</td>
+              <td><span class="badge badge-success">100% Complete</span></td>
+            </tr>
+            <tr>
+              <td><strong>Milestone 6</strong></td>
+              <td>Interactive Streamlit Dashboard &amp; Controlled End-to-End Simulation Demo</td>
+              <td><span class="badge badge-success">100% Complete</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Slide 7 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 7: PAC COMMITTEE FEEDBACK &amp; ACTIONS TAKEN</span>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>PAC Feedback 1:</strong> <em>"Single-evidence anomaly detection yields too many false alarms during legitimate off-hours employee work."</em><br>&rarr; <strong>Action Taken:</strong> Integrated contextual weights and fused content sensitivity, provenance, and temporal correlation on unified <code>CERT r4.2</code> (15,004 user-days), raising PR-AUC from 0.5272 to 0.6816 and cutting false positives <strong>48.6%</strong> (1,429 &rarr; 735 FP; FPR 10.48% &rarr; 5.39%).</li>
+          <li><strong>PAC Feedback 2:</strong> <em>"Explainability must not rely on post-hoc black-box heuristics or hardcoded rules."</em><br>&rarr; <strong>Action Taken:</strong> Integrated game-theoretic TreeSHAP computing exact additive feature attributions with natural language narrative generation for each individual incident.</li>
+          <li><strong>PAC Feedback 3:</strong> <em>"Provide automated operational mitigation response rather than just a passive risk score."</em><br>&rarr; <strong>Action Taken:</strong> Implemented a 4-tier configurable Policy Engine (ALLOW, MONITOR, ALERT, BLOCK) with deterministic overrides for critical credential egress.</li>
+          <li><strong>PAC Feedback 4:</strong> <em>"Ensure models are portable across development laptops without mandatory retraining."</em><br>&rarr; <strong>Action Taken:</strong> Persisted self-contained, zero-retraining model bundles in <code>saved_models/</code> with fitted estimators, scalers, and JSON configs.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 8 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 8: CURRENT CHALLENGES &amp; PROPOSED SOLUTIONS</span>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>Challenge 1: Telemetry Sparsity in Benchmark Logs:</strong> Public datasets lack kernel-level system-call provenance edges.<br>&rarr; <strong>Solution:</strong> Implemented Graceful Degradation Architecture &mdash; NetworkX graph traversal operates on available audit events and seamlessly mounts DARPA TC Neo4j logs when present.</li>
+          <li><strong>Challenge 2: SHAP Computation Overhead in Real-Time Streaming:</strong> Real-time explainability can introduce latency.<br>&rarr; <strong>Solution:</strong> Leveraged optimized C++ TreeSHAP implementation on gradient-boosted decision trees, computing local attributions in under 15ms per session.</li>
+          <li><strong>Challenge 3: Operational Risk of Rigid Policy Thresholds:</strong> Fixed boundaries fail across different corporate risk postures.<br>&rarr; <strong>Solution:</strong> Externalized policy governance into JSON configuration with live interactive threshold tuning in the Streamlit UI.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 9 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 9: WORK PLANNED FOR THE NEXT PHASE</span>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>Task 1: Live Cloud Deployment:</strong> Host the Streamlit dashboard on Streamlit Community Cloud for public live demonstration.</li>
+          <li><strong>Task 2: Real-Time Stream Ingestion:</strong> Connect pipeline with live streaming ingestion brokers (Kafka / Syslog / Windows Event Forwarding agent).</li>
+          <li><strong>Task 3: Graph Neural Network (GNN) Exploration:</strong> Conduct comparative ablation testing between GNN embeddings and shortest-path graph traversal.</li>
+          <li><strong>Task 4: Active Learning &amp; Analyst Feedback Loop:</strong> Implement analyst feedback storage (<code>analyst_feedback.json</code>) to dynamically update SHAP feature priors.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Slide 10 -->
+    <div class="slide-card">
+      <div class="slide-header">
+        <span>SLIDE 10: EXPECTED FINAL OUTCOMES &amp; DELIVERABLES</span>
+      </div>
+      <div class="slide-body">
+        <ul>
+          <li><strong>Deliverable 1:</strong> Production-grade, modular, and containerized LeakMind detection pipeline.</li>
+          <li><strong>Deliverable 2:</strong> 9-view academic Streamlit dashboard for real-time monitoring and simulated incident investigation.</li>
+          <li><strong>Deliverable 3:</strong> Comprehensive benchmark evaluation reports with ablation tables, ROC curves, and SHAP waterfalls.</li>
+          <li><strong>Deliverable 4:</strong> Research paper draft and complete technical documentation ready for academic publication/thesis defense.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

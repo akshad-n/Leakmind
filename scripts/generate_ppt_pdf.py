@@ -211,10 +211,10 @@ def build_outline_pdf(output_pdf_path: str):
     s3 = [
         Paragraph("&bull; <b>Phases 1–3 (Data & Features):</b> Ingested CMU CERT r4.2/r1 logs, engineered 18 behavioral/context features over daily sliding windows.", bullet_style),
         Paragraph("&bull; <b>Phase 4 (Behavior AI):</b> Developed Context-Aware Isolation Forest with role clearance and after-hours frequency weighting.", bullet_style),
-        Paragraph("&bull; <b>Phase 5 (Sensitive Data AI):</b> Built dual-stage hybrid NLP classifier (TF-IDF + compiled regexes for keys, SSN, IBAN; 88% F1-score).", bullet_style),
+        Paragraph("&bull; <b>Phase 5 (Sensitive Data AI):</b> Built dual-stage hybrid NLP classifier trained on 10,000 balanced samples (<code>ai4privacy/pii-masking-300k</code> + curated secrets; 5-fold OOF Acc 59.7%, Weighted F1 58.3%, <code>CRITICAL</code> precision 80.8% vs. Rule F1 34.1%).", bullet_style),
         Paragraph("&bull; <b>Phase 6 (Provenance Graph):</b> Implemented NetworkX directed multigraph tracking process-to-file-to-egress reachability.", bullet_style),
         Paragraph("&bull; <b>Phase 7 (Temporal Correlator):</b> Built multi-stage kill chain automaton scoring sequential attack progression with time-decay penalties.", bullet_style),
-        Paragraph("&bull; <b>Phase 8 (Risk Fusion):</b> Trained and benchmarked XGBoost against Random Forest and Logistic Regression on 140 ground-truth scenarios.", bullet_style),
+        Paragraph("&bull; <b>Phase 8 (Risk Fusion):</b> Trained and benchmarked XGBoost against Random Forest and Logistic Regression on 15,004 unified <code>CERT r4.2</code> user-days (994 users, user-disjoint 5-fold <code>GroupKFold</code>).", bullet_style),
         Paragraph("&bull; <b>Phase 9 (SHAP Explainability):</b> Implemented TreeSHAP generating waterfall attributions and natural-language narrative reports.", bullet_style),
         Paragraph("&bull; <b>Phase 10 (Policy Engine):</b> Built 4-tier decision gate (ALLOW, MONITOR, ALERT, BLOCK) with deterministic credential override rules.", bullet_style),
         Paragraph("&bull; <b>Phase 11 (Pipeline & Dashboard):</b> Built master orchestrator and an interactive 9-view Streamlit dashboard for academic demonstration.", bullet_style),
@@ -239,16 +239,16 @@ def build_outline_pdf(output_pdf_path: str):
 
     # Slide 5
     s5 = [
-        Paragraph("<b>Model Benchmark Comparison (Holdout Test Cohort, N = 35):</b>", sub_header_style),
-        Paragraph("&bull; <b>Logistic Regression:</b> Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000", bullet_style),
-        Paragraph("&bull; <b>Random Forest:</b> Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000", bullet_style),
-        Paragraph("&bull; <b>XGBoost (Production):</b> Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000", bullet_style),
-        Paragraph("<b>Incremental Evidence Ablation Findings:</b>", sub_header_style),
-        Paragraph("&bull; <b>Behavior AI Only:</b> 97.14% Accuracy, 94.44% Precision, <b>5.56% False Positive Rate (1 false alarm on benign after-hours worker)</b>.", bullet_style),
-        Paragraph("&bull; <b>Behavior + Sensitive Data:</b> 100% Accuracy, 100% Precision, <b>0.00% False Positive Rate (0 false alarms)</b>.", bullet_style),
-        Paragraph("&bull; <b>All 4 Evidence Sources:</b> 100% Accuracy, 100% Precision, <b>0.00% FPR</b> &mdash; complete elimination of false alarms.", bullet_style),
+        Paragraph("<b>Model Benchmark Comparison (CERT r4.2 User-Disjoint 5-Fold GroupKFold, N = 15,004; 10:1 imbalanced):</b>", sub_header_style),
+        Paragraph("&bull; <b>Logistic Regression:</b> Acc: 0.8798 | F1: 0.4829 | ROC-AUC: 0.8754 | PR-AUC: 0.4356 | FPR: 9.39%", bullet_style),
+        Paragraph("&bull; <b>Random Forest:</b> Acc: 0.9154 | F1: 0.5913 | ROC-AUC: 0.9256 | PR-AUC: 0.6393 | FPR: 6.03%", bullet_style),
+        Paragraph("&bull; <b>XGBoost (Production, spw=1.0, thr=0.27):</b> Acc: <b>0.9232</b> | P: <b>0.5628</b> | R: <b>0.6935</b> | F1: <b>0.6213</b> | ROC-AUC: <b>0.9335</b> | PR-AUC: <b>0.6816</b> | FPR: <b>5.39%</b>", bullet_style),
+        Paragraph("<b>Incremental Evidence Ablation Findings (User-Disjoint 5-Fold GroupKFold, N = 15,004):</b>", sub_header_style),
+        Paragraph("&bull; <b>Behavior AI Only:</b> PR-AUC <b>0.5272</b> | F1 0.5783 | <b>10.48% FPR (1,429 false alarms)</b>.", bullet_style),
+        Paragraph("&bull; <b>+ Sensitive Data + Provenance:</b> PR-AUC <b>0.6311</b> (+0.1039) | F1 0.5941 | <b>8.23% FPR (1,123 false alarms)</b>.", bullet_style),
+        Paragraph("&bull; <b>All 4 Evidence Sources (XGBoost):</b> PR-AUC <b>0.6816</b> (+0.1544) | F1 <b>0.6213</b> | <b>5.39% FPR (735 false alarms &mdash; 48.6% reduction)</b>.", bullet_style),
         Paragraph("<b>Global Feature Importance (SHAP Ranking):</b>", sub_header_style),
-        Paragraph("1. Sensitivity Risk (35.05%) &bull; 2. Multi-Stage Leakage Chain (32.41%) &bull; 3. Provenance Graph Risk (17.53%) &bull; 4. Historical User Deviation (9.01%) &bull; 5. Removable USB Activity (2.19%).", bullet_style),
+        Paragraph("1. USB Activity (39.65%) &bull; 2. Historical User Deviation (22.74%) &bull; 3. Behavioral Anomaly Risk (15.03%) &bull; 4. Provenance Graph Risk (8.38%) &bull; 5. Destination Egress Risk (5.53%).", bullet_style),
     ]
     story.append(make_slide("Slide 5: Implementation & Experimental Results", s5))
     story.append(Spacer(1, 6))
@@ -276,7 +276,7 @@ def build_outline_pdf(output_pdf_path: str):
     # Slide 7
     s7 = [
         Paragraph("&bull; <b>PAC Feedback 1:</b> <i>\"Single-evidence anomaly detection yields too many false alarms during legitimate off-hours employee work.\"</i><br/>"
-                  "&rarr; <b>Action Taken:</b> Integrated contextual weights (role, destination) and fused content sensitivity and temporal correlation, reducing FPR from 5.56% to 0.00%.", bullet_style),
+                  "&rarr; <b>Action Taken:</b> Integrated contextual weights and fused content sensitivity, provenance, and temporal correlation on unified <code>CERT r4.2</code> (15,004 user-days), raising PR-AUC from 0.5272 to 0.6816 and cutting false positives <b>48.6%</b> (1,429 &rarr; 735 FP; FPR 10.48% &rarr; 5.39%).", bullet_style),
         Paragraph("&bull; <b>PAC Feedback 2:</b> <i>\"Explainability must not rely on post-hoc black-box heuristics or hardcoded rules.\"</i><br/>"
                   "&rarr; <b>Action Taken:</b> Integrated game-theoretic TreeSHAP computing exact additive feature attributions with natural language narrative generation for each individual incident.", bullet_style),
         Paragraph("&bull; <b>PAC Feedback 3:</b> <i>\"Provide automated operational mitigation response rather than just a passive risk score.\"</i><br/>"
@@ -327,6 +327,4 @@ if __name__ == "__main__":
     out_dir = Path("reports")
     out_dir.mkdir(parents=True, exist_ok=True)
     p1 = str(out_dir / "ppt_points.pdf")
-    p2 = str(out_dir / "ppt _points.pdf")
     build_outline_pdf(p1)
-    build_outline_pdf(p2)

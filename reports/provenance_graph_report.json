@@ -1,5 +1,8 @@
 {
-  "timestamp": "2026-10-08 14:12:38 UTC",
+  "timestamp": "2026-12-26 09:13:44 UTC",
+  "dataset_source": "data/raw/darpa/darpa_tc_events.csv",
+  "dataset_type": "synthetic_curated_darpa_tc_schema_sample",
+  "dataset_note": "Curated 29-event (5-user) DARPA-TC-formatted sample for functional multi-hop traversal validation; NOT the full DARPA Transparent Computing corpus.",
   "graph_nodes": 31,
   "graph_edges": 29,
   "entity_types": {

@@ -1,63 +1,63 @@
 {
   "engine": "MultiEvidenceRiskFusion",
   "primary_model": "xgboost",
-  "xgboost_file": "xgboost_model.json",
-  "random_forest_file": "random_forest_model.joblib",
-  "logistic_regression_file": "logistic_regression_model.joblib",
-  "preprocessing_file": "preprocessing.joblib",
-  "feature_columns_file": "feature_columns.json",
-  "feature_count": 10,
-  "training_samples": 105,
-  "test_samples": 35,
-  "timestamp": "2026-10-08 18:45:54 UTC",
-  "model_metrics": {
+  "dataset": "CERT r4.2 v2 (user-disjoint GroupKFold)",
+  "target_leakage_removed": true,
+  "selected_scale_pos_weight": 1.0,
+  "optimal_f1_threshold": 0.27,
+  "training_samples": 15004,
+  "cv_5fold_group_metrics": {
     "Logistic Regression": {
-      "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "roc_auc": 1.0,
-      "pr_auc": 1.0,
-      "fpr": 0.0,
-      "fnr": 0.0,
+      "threshold": 0.25,
+      "accuracy": 0.8798,
+      "precision": 0.3966,
+      "recall": 0.6173,
+      "f1": 0.4829,
+      "roc_auc": 0.8754,
+      "pr_auc": 0.4356,
+      "fpr": 0.0939,
+      "fnr": 0.3827,
       "confusion_matrix": {
-        "tn": 18,
-        "fp": 0,
-        "fn": 0,
-        "tp": 17
+        "tn": 12359,
+        "fp": 1281,
+        "fn": 522,
+        "tp": 842
       }
     },
     "Random Forest": {
-      "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "roc_auc": 1.0,
-      "pr_auc": 1.0,
-      "fpr": 0.0,
-      "fnr": 0.0,
+      "threshold": 0.31,
+      "accuracy": 0.9154,
+      "precision": 0.5273,
+      "recall": 0.673,
+      "f1": 0.5913,
+      "roc_auc": 0.9256,
+      "pr_auc": 0.6393,
+      "fpr": 0.0603,
+      "fnr": 0.327,
       "confusion_matrix": {
-        "tn": 18,
-        "fp": 0,
-        "fn": 0,
-        "tp": 17
+        "tn": 12817,
+        "fp": 823,
+        "fn": 446,
+        "tp": 918
       }
     },
     "XGBoost": {
-      "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "roc_auc": 1.0,
-      "pr_auc": 1.0,
-      "fpr": 0.0,
-      "fnr": 0.0,
+      "threshold": 0.27,
+      "accuracy": 0.9232,
+      "precision": 0.5628,
+      "recall": 0.6935,
+      "f1": 0.6213,
+      "roc_auc": 0.9335,
+      "pr_auc": 0.6816,
+      "fpr": 0.0539,
+      "fnr": 0.3065,
       "confusion_matrix": {
-        "tn": 18,
-        "fp": 0,
-        "fn": 0,
-        "tp": 17
+        "tn": 12905,
+        "fp": 735,
+        "fn": 418,
+        "tp": 946
       }
     }
-  }
+  },
+  "timestamp": "2026-12-26 09:45:59 UTC"
 }

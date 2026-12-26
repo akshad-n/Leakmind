@@ -1,9 +1,9 @@
 {
   "report_title": "LeakMind Phase 11 End-to-End Pipeline Demonstration Report",
-  "timestamp": "2026-10-08 19:18:26 UTC",
+  "timestamp": "2026-12-26 09:51:12 UTC",
   "scenario_1_insider_alice": {
     "user_id": "INSIDER_ALICE",
-    "timestamp": "2026-10-08 19:18:26 UTC",
+    "timestamp": "2026-12-26 09:51:12 UTC",
     "total_events": 5,
     "evidence_scores": {
       "behavior_risk": 100.0,
@@ -50,9 +50,9 @@
       ]
     },
     "final_risk": {
-      "final_risk_score": 97.37,
-      "final_risk_probability": 0.9737,
-      "risk_tier": "CRITICAL",
+      "final_risk_score": 77.64,
+      "final_risk_probability": 0.7764,
+      "risk_tier": "HIGH",
       "feature_vector": {
         "behavior_risk": 100.0,
         "sensitivity_risk": 100.0,
@@ -69,84 +69,98 @@
     "shap_explanation": {
       "top_positive_risk_factors": [
         {
-          "feature": "sensitivity_risk",
-          "label": "Sensitive file access",
-          "actual_value": 100.0,
-          "shap_value": 1.3104,
-          "contribution": "high contribution"
-        },
-        {
           "feature": "leakage_chain_score",
           "label": "Multi-stage leakage chain",
           "actual_value": 90.0,
-          "shap_value": 1.2259,
+          "shap_value": 1.9838,
           "contribution": "high contribution"
         },
         {
-          "feature": "graph_risk",
-          "label": "Provenance graph risk",
-          "actual_value": 100.0,
-          "shap_value": 0.7991,
+          "feature": "usb_activity",
+          "label": "USB activity",
+          "actual_value": 1.0,
+          "shap_value": 0.7565,
           "contribution": "high contribution"
+        },
+        {
+          "feature": "sensitivity_risk",
+          "label": "Sensitive file access",
+          "actual_value": 100.0,
+          "shap_value": 0.6577,
+          "contribution": "high contribution"
+        },
+        {
+          "feature": "behavior_risk",
+          "label": "Behavioral anomaly risk",
+          "actual_value": 100.0,
+          "shap_value": 0.3523,
+          "contribution": "moderate contribution"
         },
         {
           "feature": "historical_user_risk",
           "label": "Historical activity deviation",
           "actual_value": 55.0,
-          "shap_value": 0.2917,
+          "shap_value": 0.2489,
+          "contribution": "moderate contribution"
+        },
+        {
+          "feature": "after_hours_activity",
+          "label": "After-hours behavior",
+          "actual_value": 5.0,
+          "shap_value": 0.2181,
           "contribution": "moderate contribution"
         },
         {
           "feature": "destination_risk",
           "label": "Destination egress risk",
           "actual_value": 75.0,
-          "shap_value": 0.0405,
-          "contribution": "low contribution"
+          "shap_value": 0.1643,
+          "contribution": "moderate contribution"
         },
         {
-          "feature": "after_hours_activity",
-          "label": "After-hours behavior",
-          "actual_value": 5.0,
-          "shap_value": 0.0394,
+          "feature": "external_destination",
+          "label": "External destination",
+          "actual_value": 1.0,
+          "shap_value": 0.0625,
           "contribution": "low contribution"
         }
       ],
       "top_negative_risk_factors": [
         {
-          "feature": "usb_activity",
-          "label": "USB activity",
-          "actual_value": 1.0,
-          "shap_value": -0.0745,
-          "contribution": "low mitigation"
+          "feature": "graph_risk",
+          "label": "Provenance graph risk",
+          "actual_value": 100.0,
+          "shap_value": -0.5571,
+          "contribution": "high mitigation"
         },
         {
-          "feature": "behavior_risk",
-          "label": "Behavioral anomaly risk",
-          "actual_value": 100.0,
-          "shap_value": -0.0426,
-          "contribution": "low mitigation"
+          "feature": "new_device",
+          "label": "Unfamiliar device access",
+          "actual_value": 1.0,
+          "shap_value": -0.2944,
+          "contribution": "moderate mitigation"
         }
       ],
-      "formatted_narrative": "Final Risk: 97%\n\nSensitive file access: high contribution\nMulti-stage leakage chain: high contribution\nProvenance graph risk: high contribution\nHistorical activity deviation: moderate contribution\nDestination egress risk: low contribution\nAfter-hours behavior: low contribution"
+      "formatted_narrative": "Final Risk: 78%\n\nMulti-stage leakage chain: high contribution\nUSB activity: high contribution\nSensitive file access: high contribution\nBehavioral anomaly risk: moderate contribution\nHistorical activity deviation: moderate contribution\nAfter-hours behavior: moderate contribution\nDestination egress risk: moderate contribution\nExternal destination: low contribution"
     },
     "policy_decision": {
       "decision": "BLOCK",
       "policy_rule_triggered": "RULE_CRITICAL_EGRESS_BLOCK",
-      "policy_reason": "Risk score (97.4%) exceeds critical threshold (>90.0%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
+      "policy_reason": "Risk score (77.6%) exceeds critical threshold (>74.2%) with CRITICAL sensitive data directed to External Cloud destination. Immediate blocking and session isolation enforced."
     }
   },
   "scenario_2_benign_bob": {
     "user_id": "NORMAL_BOB",
-    "timestamp": "2026-10-08 19:18:26 UTC",
+    "timestamp": "2026-12-26 09:51:12 UTC",
     "total_events": 3,
     "evidence_scores": {
-      "behavior_risk": 9.04,
-      "sensitivity_risk": 89.36,
+      "behavior_risk": 21.78,
+      "sensitivity_risk": 15.16,
       "graph_risk": 4.5,
       "leakage_chain_score": 0.0,
       "historical_user_risk": 5.0
     },
-    "sensitivity_level": "CRITICAL",
+    "sensitivity_level": "LOW",
     "sensitive_findings_count": 0,
     "provenance": {
       "graph_risk": 4.5,
@@ -159,12 +173,12 @@
       "leakage_path": []
     },
     "final_risk": {
-      "final_risk_score": 23.62,
-      "final_risk_probability": 0.2362,
+      "final_risk_score": 4.1,
+      "final_risk_probability": 0.041,
       "risk_tier": "LOW",
       "feature_vector": {
-        "behavior_risk": 9.04,
-        "sensitivity_risk": 89.36,
+        "behavior_risk": 21.78,
+        "sensitivity_risk": 15.16,
         "graph_risk": 4.5,
         "leakage_chain_score": 0.0,
         "destination_risk": 0.0,
@@ -178,70 +192,84 @@
     "shap_explanation": {
       "top_positive_risk_factors": [
         {
+          "feature": "graph_risk",
+          "label": "Provenance graph risk",
+          "actual_value": 4.5,
+          "shap_value": 0.363,
+          "contribution": "moderate contribution"
+        },
+        {
+          "feature": "after_hours_activity",
+          "label": "After-hours behavior",
+          "actual_value": 0.0,
+          "shap_value": 0.1444,
+          "contribution": "moderate contribution"
+        },
+        {
+          "feature": "destination_risk",
+          "label": "Destination egress risk",
+          "actual_value": 0.0,
+          "shap_value": 0.082,
+          "contribution": "low contribution"
+        },
+        {
           "feature": "sensitivity_risk",
           "label": "Sensitive file access",
-          "actual_value": 89.36,
-          "shap_value": 1.4201,
-          "contribution": "high contribution"
+          "actual_value": 15.16,
+          "shap_value": 0.0367,
+          "contribution": "low contribution"
+        },
+        {
+          "feature": "new_device",
+          "label": "Unfamiliar device access",
+          "actual_value": 0.0,
+          "shap_value": 0.01,
+          "contribution": "minimal contribution"
         }
       ],
       "top_negative_risk_factors": [
         {
-          "feature": "leakage_chain_score",
-          "label": "Multi-stage leakage chain",
+          "feature": "usb_activity",
+          "label": "USB activity",
           "actual_value": 0.0,
-          "shap_value": -1.252,
-          "contribution": "high mitigation"
-        },
-        {
-          "feature": "graph_risk",
-          "label": "Provenance graph risk",
-          "actual_value": 4.5,
-          "shap_value": -0.6413,
+          "shap_value": -0.8353,
           "contribution": "high mitigation"
         },
         {
           "feature": "historical_user_risk",
           "label": "Historical activity deviation",
           "actual_value": 5.0,
-          "shap_value": -0.4714,
+          "shap_value": -0.3023,
           "contribution": "moderate mitigation"
         },
         {
           "feature": "behavior_risk",
           "label": "Behavioral anomaly risk",
-          "actual_value": 9.04,
-          "shap_value": -0.1096,
+          "actual_value": 21.78,
+          "shap_value": -0.2174,
           "contribution": "moderate mitigation"
         },
         {
-          "feature": "usb_activity",
-          "label": "USB activity",
+          "feature": "external_destination",
+          "label": "External destination",
           "actual_value": 0.0,
-          "shap_value": -0.0854,
+          "shap_value": -0.0646,
           "contribution": "low mitigation"
         },
         {
-          "feature": "after_hours_activity",
-          "label": "After-hours behavior",
+          "feature": "leakage_chain_score",
+          "label": "Multi-stage leakage chain",
           "actual_value": 0.0,
-          "shap_value": -0.0405,
+          "shap_value": -0.0211,
           "contribution": "low mitigation"
-        },
-        {
-          "feature": "destination_risk",
-          "label": "Destination egress risk",
-          "actual_value": 0.0,
-          "shap_value": -0.0154,
-          "contribution": "minimal mitigation"
         }
       ],
-      "formatted_narrative": "Final Risk: 24%\n\nSensitive file access: high contribution"
+      "formatted_narrative": "Final Risk: 4%\n\nProvenance graph risk: moderate contribution\nAfter-hours behavior: moderate contribution\nDestination egress risk: low contribution\nSensitive file access: low contribution\nUnfamiliar device access: minimal contribution"
     },
     "policy_decision": {
       "decision": "ALLOW",
       "policy_rule_triggered": "RULE_LOW_RISK_ALLOW",
-      "policy_reason": "Risk score (23.6%) is below allow threshold (<40.0%). Activity permitted under standard organizational policy."
+      "policy_reason": "Risk score (4.1%) is below allow threshold (<17.6%). Activity permitted under standard organizational policy."
     }
   },
   "academic_summary": {

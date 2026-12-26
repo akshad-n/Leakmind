@@ -99,6 +99,12 @@ def evaluate_darpa_provenance(
     print("\n[4/4] Exporting Provenance Graph Artifacts...")
     report_data = {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+        "dataset_source": str(data_path),
+        "dataset_type": "synthetic_curated_darpa_tc_schema_sample",
+        "dataset_note": (
+            "Curated 29-event (5-user) DARPA-TC-formatted sample for functional multi-hop "
+            "traversal validation; NOT the full DARPA Transparent Computing corpus."
+        ),
         "graph_nodes": len(pkg.graph.nodes),
         "graph_edges": len(pkg.graph.edges),
         "entity_types": entity_types,

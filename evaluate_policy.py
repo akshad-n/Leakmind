@@ -69,79 +69,69 @@ def print_incident_result(result: PolicyResult):
 
 def run_batch_evaluation(
     engine: PolicyEngine,
-    data_path: str = "data/processed/cert_context_supervised.csv",
-    shap_report_path: str = "reports/shap_explainability_report.json",
+    data_path: str = "data/processed/fusion_feature_matrix.csv",
+    model_path: str = "saved_models/risk/xgboost_model.json",
+    feature_columns_path: str = "saved_models/risk/feature_columns.json",
     output_report_path: str = "reports/phase10_policy_report.json"
 ):
     """
-    Evaluates policy decisions across dataset incidents and generates comprehensive Phase 10 report.
+    Evaluates policy decisions across all rows of the real Phase 8 multi-evidence matrix
+    using the actual saved XGBoost model probabilities (zero hardcoded fallback risk scores).
     """
     print("\n" + "=" * 60)
     print("LEAKMIND BATCH POLICY EVALUATION ACROSS MULTI-EVIDENCE DATASET")
     print("=" * 60)
 
+    if not os.path.exists(data_path):
+        raise FileNotFoundError(
+            f"Fusion feature matrix not found at {data_path}. Run train_risk_model.py first."
+        )
+
+    import xgboost as xgb
+
+    df = pd.read_csv(data_path)
+    with open(feature_columns_path, "r", encoding="utf-8") as f:
+        feat_cols = json.load(f)["feature_columns"]
+
+    model = xgb.XGBClassifier()
+    model.load_model(model_path)
+    probs = model.predict_proba(df[feat_cols].values)[:, 1]
+    risk_scores = probs * 100.0
+
     incidents_to_evaluate = []
+    for idx, row in df.iterrows():
+        sens_val = float(row["sensitivity_risk"])
+        dest_val = float(row["destination_risk"])
+        usb_act = float(row["usb_activity"])
+        is_after = float(row["after_hours_activity"]) > 0.0
 
-    # Priority 1: Check SHAP high risk incidents report if available
-    if os.path.exists(shap_report_path):
-        with open(shap_report_path, "r") as f:
-            shap_data = json.load(f)
-        high_risk_list = shap_data.get("high_risk_incidents", [])
-        for inc in high_risk_list:
-            risk_val = inc.get("final_risk_score", 90.0)
-            sens_val = inc.get("shap_values", {}).get("sensitivity_risk", {}).get("actual_value", 50.0)
-            dest_val = inc.get("shap_values", {}).get("destination_risk", {}).get("actual_value", 50.0)
-            is_after = inc.get("shap_values", {}).get("after_hours_activity", {}).get("actual_value", 0.0) > 0
-            usb_act = inc.get("shap_values", {}).get("usb_activity", {}).get("actual_value", 0.0)
+        if sens_val >= 85.0:
+            sens_str = "CRITICAL"
+        elif sens_val >= 60.0:
+            sens_str = "HIGH"
+        elif sens_val >= 30.0:
+            sens_str = "MEDIUM"
+        else:
+            sens_str = "LOW"
 
-            # Determine sensitivity level string
-            if sens_val >= 75.0:
-                sens_str = "CRITICAL"
-            elif sens_val >= 50.0:
-                sens_str = "HIGH"
-            elif sens_val >= 25.0:
-                sens_str = "MEDIUM"
-            else:
-                sens_str = "LOW"
+        if dest_val >= 50.0 or float(row["external_destination"]) > 0.0:
+            dest_str = "External Cloud"
+        elif usb_act > 0.0:
+            dest_str = "USB Removable Storage"
+        else:
+            dest_str = "Internal Corporate Network"
 
-            # Determine destination string
-            if dest_val >= 50.0:
-                dest_str = "External Cloud"
-            elif usb_act > 0:
-                dest_str = "USB Removable Storage"
-            else:
-                dest_str = "Internal Corporate Network"
-
-            incidents_to_evaluate.append({
-                "user": inc.get("user", "UNKNOWN"),
-                "risk": risk_val,
-                "sensitivity": sens_str,
-                "destination": dest_str,
-                "context": {
-                    "is_after_hours": is_after,
-                    "usb_activity": usb_act,
-                    "index": inc.get("index")
-                }
-            })
-
-    # Priority 2: Also add supervised dataset samples if needed
-    if os.path.exists(data_path):
-        df = pd.read_csv(data_path)
-        for _, row in df.head(70).iterrows():
-            r_val = float(row.get("risk_score", 30.0 if row.get("insider_threat_label", 0) == 0 else 85.0))
-            is_insider = int(row.get("insider_threat_label", 0)) == 1
-            sens_str = "HIGH" if is_insider else "LOW"
-            dest_str = "External Cloud" if (is_insider or row.get("destination_risk", 0) > 50) else "Internal Network"
-            incidents_to_evaluate.append({
-                "user": str(row.get("user", "USER")),
-                "risk": r_val,
-                "sensitivity": sens_str,
-                "destination": dest_str,
-                "context": {
-                    "is_after_hours": row.get("after_hours_activity", 0) > 0,
-                    "usb_activity": row.get("usb_activity", 0)
-                }
-            })
+        incidents_to_evaluate.append({
+            "user": str(row.get("user", "USER")),
+            "risk": round(float(risk_scores[idx]), 2),
+            "sensitivity": sens_str,
+            "destination": dest_str,
+            "context": {
+                "is_after_hours": is_after,
+                "usb_activity": usb_act,
+                "index": int(idx)
+            }
+        })
 
     print(f"[*] Total incidents collected for evaluation: {len(incidents_to_evaluate)}")
 

@@ -327,6 +327,25 @@ class PolicyEngine(BasePolicyEngine):
                 or context.get("usb_activity", 0) > 0
                 or context.get("is_after_hours_usb", False)
             )
+
+            # Deterministic override: verified CRITICAL secret/PII regex match leaving via cloud/USB
+            verified_findings = int(context.get("verified_findings_count", 0) or 0)
+            if verified_findings > 0 and norm_sensitivity == "CRITICAL" and (is_external or has_usb):
+                channel = destination_risk if is_external else "USB Removable Storage"
+                return PolicyResult(
+                    decision="BLOCK",
+                    reason=(
+                        f"Verified CRITICAL sensitive content ({verified_findings} deterministic finding(s)) "
+                        f"directed to {channel} (ML risk={risk:.1f}%). Immediate override block enforced."
+                    ),
+                    risk=risk,
+                    policy_rule_triggered="RULE_VERIFIED_SECRET_EGRESS_BLOCK",
+                    sensitivity_level=norm_sensitivity,
+                    destination_risk=destination_risk,
+                    context=context,
+                    action=PolicyAction.BLOCK
+                )
+
             if is_after_hours and has_usb and risk >= 80.0:
                 return PolicyResult(
                     decision="BLOCK",

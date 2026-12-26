@@ -90,8 +90,8 @@ LeakMind does **not** claim to invent new foundational ML algorithms (such as Is
 | Dataset Name | Source / Version | Purpose in LeakMind | Volume & Characteristics |
 | :--- | :--- | :--- | :--- |
 | **CERT Insider Threat** | Carnegie Mellon SEI (v4.2 & r1) | Primary training & evaluation baseline | Hundreds of thousands of audit events: `logon.csv`, `device.csv`, `file.csv`, `http.csv`, `email.csv`, `psychometric.csv`. |
-| **CERT Answer Keys** | SEI r4.2 / r5.2 / r6.2 ground truth | Supervised model evaluation & benchmark validation | 140 ground-truth enterprise evaluation instances (70 confirmed malicious exfiltration scenarios, 70 benign baselines). |
-| **Sensitive Data Corpus** | Curated PII, PCI-DSS, credentials corpus | Sensitive Data AI training & evaluation | 50 multi-class text samples covering PII (SSN, IBAN), credentials (keys, tokens), corporate financials, and benign text. |
+| **CERT `r4.2` Cohort** | SEI `r4.2` unified + answer keys | User-disjoint `GroupKFold` evaluation | 15,004 user-days across 994 users (13,640 normal, 1,364 insider; 10:1 imbalanced; all 70 insiders). |
+| **Sensitive Data Corpus** | `ai4privacy/pii-masking-300k` + curated | Sensitive Data AI training & evaluation | 10,000 balanced English samples (2,500 per tier: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`). |
 | **Synthetic Kill Chain Telemetry** | Controlled attack simulation | End-to-end integration & live demonstration | Multi-stage insider exfiltration scenario (Insider Alice) vs. normal daily worker baseline (Bob). |
 
 ### 3.2 Preprocessing & Data Transformation
@@ -197,38 +197,40 @@ The Risk Fusion engine evaluates a curated 10-feature vector representing the fo
 To prevent "black box" decisions, LeakMind applies **SHAP (SHapley Additive exPlanations)** based on cooperative game theory. For any incident feature vector $x$:
 $$f(x) = \phi_0 + \sum_{i=1}^{M} \phi_i(x)$$
 - $f(x)$: Model prediction in log-odds space.
-- $\phi_0$: Base value (expected prediction over training dataset, evaluated at $0.0186$).
+- $\phi_0$: Base value (expected prediction over training dataset, evaluated at $-2.3026$ in log-odds space on imbalanced `10:1` `CERT r4.2`).
 - $\phi_i(x)$: Local attribution value of feature $i$ for this specific incident.
 
 ### 6.2 Empirical Global Feature Importance Ranking
-Calculated across the complete enterprise evaluation cohort ($N = 140$ samples):
+Calculated across the complete `CERT r4.2` evaluation cohort ($N = 15{,}004$ user-days across `994` users; `13,640` normal / `1,364` insider):
 
 | Rank | Feature | Meaning | Mean \|SHAP\| | Relative Importance | Primary Direction |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| **1** | `sensitivity_risk` | Sensitive file access | **1.3584** | **35.05%** | Risk Mitigator / Driver |
-| **2** | `leakage_chain_score` | Multi-stage kill chain | **1.2558** | **32.41%** | Risk Mitigator / Driver |
-| **3** | `graph_risk` | Provenance graph risk | **0.6793** | **17.53%** | Risk Mitigator / Driver |
-| **4** | `historical_user_risk` | Activity deviation | **0.3492** | **9.01%** | Risk Driver |
-| **5** | `usb_activity` | Removable storage use | **0.0847** | **2.19%** | Risk Driver |
-| **6** | `behavior_risk` | Behavioral anomaly | **0.0793** | **2.05%** | Risk Driver |
-| **7** | `after_hours_activity` | After-hours behavior | **0.0380** | **0.98%** | Risk Driver |
-| **8** | `external_destination` | External network drop | **0.0275** | **0.71%** | Risk Driver |
-| **9** | `destination_risk` | Untrusted destination | **0.0035** | **0.09%** | Risk Driver |
-| **10** | `new_device` | Unregistered device | **0.0000** | **0.00%** | Contextual |
+| **1** | `usb_activity` | Removable storage use | **1.3750** | **39.65%** | Risk Mitigator |
+| **2** | `historical_user_risk` | Activity deviation (log-scaled) | **0.7886** | **22.74%** | Risk Mitigator |
+| **3** | `behavior_risk` | Behavioral anomaly | **0.5214** | **15.03%** | Risk Mitigator |
+| **4** | `graph_risk` | Provenance graph risk | **0.2907** | **8.38%** | Risk Mitigator |
+| **5** | `destination_risk` | Untrusted destination | **0.1919** | **5.53%** | Risk Mitigator |
+| **6** | `after_hours_activity` | After-hours behavior | **0.1253** | **3.61%** | Risk Mitigator |
+| **7** | `sensitivity_risk` | Sensitive URL/content access | **0.0581** | **1.68%** | Risk Driver |
+| **8** | `external_destination` | External cloud/leak domain | **0.0569** | **1.64%** | Risk Mitigator |
+| **9** | `leakage_chain_score` | Multi-stage kill chain | **0.0402** | **1.16%** | Risk Mitigator |
+| **10** | `new_device` | Unregistered device | **0.0201** | **0.58%** | Risk Mitigator |
 
 ### 6.3 Automated Natural-Language Explanation Example
-For a high-risk incident:
+For the controlled multi-stage attack demo (`INSIDER_ALICE`):
 ```text
-Final Risk: 97.9% [TIER: CRITICAL]
-Top Positive Risk Contributors (Drivers):
-  [+] Sensitive file access: high contribution (+1.42 SHAP)
-  [+] Multi-stage leakage chain: high contribution (+1.28 SHAP)
-  [+] Provenance graph reachability: moderate contribution (+0.65 SHAP)
-  [+] Removable USB media connected: moderate contribution (+0.12 SHAP)
+Final Risk: 78% [TIER: HIGH -> RULE_CRITICAL_EGRESS_BLOCK (> 74.2%)]
 
-Top Negative Risk Contributors (Mitigators):
-  [-] Normal daytime workstation logon (-0.04 SHAP)
+Multi-stage leakage chain: high contribution
+USB activity: high contribution
+Sensitive file access: high contribution
+Behavioral anomaly risk: moderate contribution
+Historical activity deviation: moderate contribution
+After-hours behavior: moderate contribution
+Destination egress risk: moderate contribution
+External destination: low contribution
 ```
+For the benign baseline employee (`NORMAL_BOB`), the system outputs **Final Risk: 4.1% (`LOW`, sensitivity `15.2% LOW`) -> `ALLOW`**.
 
 ---
 
@@ -256,25 +258,32 @@ In addition to threshold evaluation, the policy engine enforces deterministic go
 
 ## 8. Empirical Evaluation & Ablation Results
 
-### 8.1 Model Benchmark Comparison (Test Set: $N=35$)
-| Model Architecture | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | False Positive Rate |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Logistic Regression** | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.00% |
-| **Random Forest** | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.00% |
-| **XGBoost (Selected)** | **1.0000** | **1.0000** | **1.0000** | **1.0000** | **1.0000** | **1.0000** | **0.00%** |
+All Phase 8 metrics below are trained and evaluated **strictly on unified CMU CERT `r4.2`** (`15,004` user-days across `994` users: `13,640` normal / `1,364` insider, `10:1` imbalanced, zero placeholders, zero label conditioning) using **user-disjoint 5-fold `GroupKFold`** grouped by `user`.
+- **Phase 4 Behavior AI** (`244,657` normal train, `3,804` user-disjoint test): Baseline IF F1 `0.2516`, PR-AUC `0.3222`, FPR `3.85%` → Context-Aware F1 `0.3621`, Recall `0.8801`, PR-AUC **`0.5142`**, FPR `22.50%`.
+- **Phase 5 Sensitivity AI** (`10,000` balanced rows: `2,500`/class from `ai4privacy/pii-masking-300k` + `sensitive_data.csv`, 5-fold Stratified OOF, strict regex-free thresholds): Rule Engine Acc `0.4078` / Weighted F1 `0.3413` → Hybrid Acc **`0.5974`** / Weighted F1 **`0.5827`** (`CRITICAL` precision **`0.8079`**, `LOW` recall `0.7836`, `MEDIUM` recall `0.7332`).
+- **Phase 7 Temporal Correlator** (`15,004` `r4.2` user-days): Precision `0.4923`, Recall `0.0704`, Acc `0.9089`, `99` false alerts; trigger rate by scenario: `normal` **`0.73%`**, `r4.2-1` **`43.59%`**, `r4.2-3` `10.00%`, `r4.2-2` `2.19%`.
 
-### 8.2 Incremental Evidence Ablation Study
-The ablation study validates the central scientific thesis: **Does combining heterogeneous evidence sources outperform isolated approaches?**
+### 8.1 Model Benchmark Comparison (User-Disjoint 5-Fold `GroupKFold`, $N = 15{,}004$)
 
-| Ablation Configuration | Features Included | Accuracy | Precision | Recall | F1-Score | False Positives |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. Behavior AI Only** | 5 features | 0.9714 | 0.9444 | 1.0000 | 0.9714 | 1 false alarm (5.56% FPR) |
-| **2. Behavior + Sensitivity** | 6 features | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0 false alarms (0.00% FPR) |
-| **3. Behavior + Sensitivity + Provenance** | 9 features | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0 false alarms (0.00% FPR) |
-| **4. All Evidence + Temporal Kill Chain** | 10 features | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0 false alarms (0.00% FPR) |
-| **5. Full XGBoost Fusion Pipeline** | 10 features | **1.0000** | **1.0000** | **1.0000** | **1.0000** | **0 false alarms (0.00% FPR)** |
+| Model Architecture | Opt. Thr. | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | FPR | FNR |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression** | 0.25 | 0.8798 | 0.3966 | 0.6173 | 0.4829 | 0.8754 | 0.4356 | 9.39% | 38.27% |
+| **Random Forest** | 0.31 | 0.9154 | 0.5273 | 0.6730 | 0.5913 | 0.9256 | 0.6393 | 6.03% | 32.70% |
+| **XGBoost (Selected, `spw=1.0`)** | **0.27** | **0.9232** | **0.5628** | **0.6935** | **0.6213** | **0.9335** | **0.6816** | **5.39%** | **30.65%** |
 
-**Key Academic Takeaway:** Single-evidence anomaly detection (Behavior only) produced a false positive alarm when confronted with routine after-hours worker activity. Adding Data Sensitivity, Graph Provenance, and Temporal Correlation completely eliminated the false positive, achieving 100% precision with zero false alarms.
+### 8.2 Incremental Evidence Ablation Study (User-Disjoint 5-Fold `GroupKFold`, $N = 15{,}004$)
+
+| Ablation Configuration | Feats | Accuracy | Precision | Recall | F1-Score | ROC-AUC | PR-AUC | FPR (FP count) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1. Behavior AI Only** | 5 | 0.8896 | 0.4429 | 0.8328 | 0.5783 | 0.9197 | 0.5272 | 10.48% (1,429 FP) |
+| **2. Behavior + Sensitivity** | 6 | 0.8994 | 0.4669 | 0.7559 | 0.5773 | 0.9194 | 0.5443 | 8.63% (1,177 FP) |
+| **3. Behavior + Sensitivity + Provenance** | 9 | 0.9043 | 0.4834 | 0.7705 | 0.5941 | 0.9263 | 0.6311 | 8.23% (1,123 FP) |
+| **4. All Evidence + Temporal Kill Chain (RF)** | 10 | 0.9154 | 0.5273 | 0.6730 | 0.5913 | 0.9256 | 0.6393 | 6.03% (823 FP) |
+| **5. Full XGBoost Fusion Pipeline** | 10 | **0.9232** | **0.5628** | **0.6935** | **0.6213** | **0.9335** | **0.6816** | **5.39% (735 FP)** |
+
+**Key Academic Takeaway:** Across `15,004` real user-disjoint `CERT r4.2` user-days, **PR-AUC climbed monotonically with every evidence layer** (`0.5272` → `0.5443` → `0.6311` → `0.6393` → **`0.6816`**, **`+0.1544`** over Behavior-only), while **false positives dropped 48.6%** (`1,429` → **`735` FP**, FPR `10.48%` → `5.39%`). Standalone Phase 6 sample (`darpa_tc_events.csv`) remains a curated 29-event (5-user) validation fixture.
+
+*Policy batch summary (`15,004` real XGBoost evaluations, OOF-derived thresholds `17.6 / 27.0 / 74.2`): **`12,698 ALLOW`**, **`503 MONITOR`**, **`1,326 ALERT / APPROVAL`**, **`477 BLOCK`** (`286` `RULE_HIGH_RISK_BLOCK`, `178` `RULE_AFTER_HOURS_USB_BLOCK`, `13` `RULE_CRITICAL_EGRESS_BLOCK`).*
 
 ---
 

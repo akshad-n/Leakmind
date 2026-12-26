@@ -207,10 +207,11 @@ with st.sidebar:
 
     st.markdown("---")
     st.subheader("⚙️ Policy Thresholds (Phase 10)")
-    allow_th = st.slider("ALLOW Boundary (<)", 10.0, 50.0, 40.0, step=5.0)
-    monitor_th = st.slider("MONITOR Boundary (<)", 40.0, 80.0, 70.0, step=5.0)
-    alert_th = st.slider("ALERT / APPROVAL Boundary (<=)", 60.0, 95.0, 90.0, step=5.0)
-    block_th = st.slider("BLOCK Boundary (>)", 75.0, 95.0, 90.0, step=5.0)
+    active_th = pipeline.policy_engine.get_thresholds()
+    allow_th = st.slider("ALLOW Boundary (<)", 5.0, 50.0, float(active_th.get("allow_threshold", 40.0)), step=0.5)
+    monitor_th = st.slider("MONITOR Boundary (<)", allow_th, 80.0, float(max(allow_th, active_th.get("monitor_threshold", 70.0))), step=0.5)
+    alert_th = st.slider("ALERT / APPROVAL Boundary (<=)", monitor_th, 95.0, float(max(monitor_th, active_th.get("alert_threshold", 90.0))), step=0.5)
+    block_th = st.slider("BLOCK Boundary (>)", monitor_th, 95.0, float(max(alert_th, active_th.get("block_threshold", 90.0))), step=0.5)
 
     # Update pipeline policy engine dynamically
     pipeline.policy_engine.update_thresholds({
@@ -235,11 +236,12 @@ if menu == "📊 Executive SOC Overview":
         "sensitive data classification, provenance graph paths, and temporal kill-chain correlation."
     )
 
-    # 1. Total Events, 2. Suspicious Users, 3. High-Risk Incidents (Top KPIs)
-    total_evals = reports.get("policy", {}).get("total_evaluations", 140)
-    total_events_count = 10480 + total_evals * 5
-    high_risk_count = reports.get("shap", {}).get("high_risk_incidents_count", 70)
-    suspicious_users_count = high_risk_count + 12
+    # 1. Total Events, 2. Suspicious/Escalated Decisions, 3. High-Risk Incidents (from live reports)
+    pol_summary = reports.get("policy", {}).get("decision_summary", {})
+    total_evals = reports.get("policy", {}).get("total_evaluations", 0)
+    total_events_count = total_evals
+    high_risk_count = reports.get("shap", {}).get("high_risk_incidents_count", 0)
+    suspicious_users_count = pol_summary.get("BLOCK", 0) + pol_summary.get("ALERT / APPROVAL", 0)
 
     col1, col2, col3, col4 = st.columns(4)
     with col1:
@@ -269,24 +271,28 @@ if menu == "📊 Executive SOC Overview":
         </div>
         """, unsafe_allow_html=True)
 
+    fusion_xgb = reports.get("fusion", {}).get("model_comparison_group_cv_5fold", {}).get("XGBoost", {})
+    xgb_fpr = fusion_xgb.get("fpr")
+    fpr_str = f"{xgb_fpr * 100:.2f}%" if xgb_fpr is not None else "N/A"
     with col4:
         st.markdown(f"""
         <div class="metric-card">
             <div class="metric-title">False Positive Rate (FPR)</div>
-            <div class="metric-value" style="color:#10b981;">0.00%</div>
-            <div class="metric-delta">Zero Clean Alerts in Test</div>
+            <div class="metric-value" style="color:#10b981;">{fpr_str}</div>
+            <div class="metric-delta">5-Fold GroupKFold (XGBoost)</div>
         </div>
         """, unsafe_allow_html=True)
 
-    # 4. Risk Distribution
+    # 4. Risk Distribution (live from phase10_policy_report.json)
     st.markdown("---")
     st.subheader("4. Incident Risk Score Distribution across Governance Bands")
 
+    th_live = pipeline.policy_engine.get_thresholds()
     dist_data = pd.DataFrame([
-        {"Band": "ALLOW (Risk < 40%)", "Count": 70, "Color": "#10b981"},
-        {"Band": "MONITOR (40% - 70%)", "Count": 0, "Color": "#3b82f6"},
-        {"Band": "ALERT / APPROVAL (70% - 90%)", "Count": 1, "Color": "#f59e0b"},
-        {"Band": "BLOCK (Risk > 90%)", "Count": 69, "Color": "#ef4444"},
+        {"Band": f"ALLOW (< {th_live['allow_threshold']:.1f}%)", "Count": int(pol_summary.get("ALLOW", 0)), "Color": "#10b981"},
+        {"Band": f"MONITOR ({th_live['allow_threshold']:.1f}–{th_live['monitor_threshold']:.1f}%)", "Count": int(pol_summary.get("MONITOR", 0)), "Color": "#3b82f6"},
+        {"Band": f"ALERT / APPROVAL ({th_live['monitor_threshold']:.1f}–{th_live['alert_threshold']:.1f}%)", "Count": int(pol_summary.get("ALERT / APPROVAL", 0)), "Color": "#f59e0b"},
+        {"Band": f"BLOCK (> {th_live['block_threshold']:.1f}%)", "Count": int(pol_summary.get("BLOCK", 0)), "Color": "#ef4444"},
     ])
 
     chart = alt.Chart(dist_data).mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6).encode(
@@ -295,24 +301,31 @@ if menu == "📊 Executive SOC Overview":
         color=alt.Color("Color:N", scale=None)
     ).properties(height=320)
 
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width="stretch")
 
-    # High-Risk Incidents Table
-    st.subheader("High-Risk Security Incidents Registry")
+    # High-Risk Incidents Table (highest-risk entry per unique user)
+    st.subheader("High-Risk Security Incidents Registry (Top Unique Users)")
     high_risk_list = reports.get("shap", {}).get("high_risk_incidents", [])
     if high_risk_list:
+        best_by_user: Dict[str, Dict[str, Any]] = {}
+        for inc in high_risk_list:
+            u = str(inc.get("user", "UNKNOWN"))
+            if u not in best_by_user or inc.get("final_risk_score", 0.0) > best_by_user[u].get("final_risk_score", 0.0):
+                best_by_user[u] = inc
+        top_unique = sorted(best_by_user.values(), key=lambda x: x.get("final_risk_score", 0.0), reverse=True)[:15]
         summary_rows = []
-        for inc in high_risk_list[:15]:
+        for inc in top_unique:
+            risk_v = inc.get("final_risk_score", 0.0)
             summary_rows.append({
                 "User": inc.get("user", "UNKNOWN"),
-                "Final Risk (%)": f"{inc.get('final_risk_score', 0):.1f}%",
-                "Sensitive File Risk": f"{inc.get('shap_values', {}).get('sensitivity_risk', {}).get('actual_value', 0):.1f}",
-                "Provenance Graph Risk": f"{inc.get('shap_values', {}).get('graph_risk', {}).get('actual_value', 0):.1f}",
+                "Peak Risk (%)": f"{risk_v:.1f}%",
+                "Sensitive Risk": f"{inc.get('shap_values', {}).get('sensitivity_risk', {}).get('actual_value', 0):.1f}",
+                "Graph Risk": f"{inc.get('shap_values', {}).get('graph_risk', {}).get('actual_value', 0):.1f}",
                 "Temporal Chain": f"{inc.get('shap_values', {}).get('leakage_chain_score', {}).get('actual_value', 0):.1f}",
-                "Top Driver": inc.get("top_positive_risk_factors", [{}])[0].get("label", "N/A"),
-                "Recommended Action": "BLOCK" if inc.get("final_risk_score", 0) > 90 else "ALERT / APPROVAL"
+                "Top Driver": inc.get("top_positive_risk_factors", [{}])[0].get("label", "N/A") if inc.get("top_positive_risk_factors") else "N/A",
+                "Recommended Action": "BLOCK" if risk_v > th_live["block_threshold"] else "ALERT / APPROVAL"
             })
-        st.dataframe(pd.DataFrame(summary_rows), use_container_width=True)
+        st.dataframe(pd.DataFrame(summary_rows), width="stretch")
 
 
 # =============================================================================
@@ -322,22 +335,33 @@ elif menu == "🔍 Incident Forensics & User Risk":
     st.header("Incident Forensics & Deep-Dive Attribution")
 
     high_risk_list = reports.get("shap", {}).get("high_risk_incidents", [])
-    user_options = ["INSIDER_ALICE", "NORMAL_BOB"] + [inc.get("user", f"INC_{i}") for i, inc in enumerate(high_risk_list[:25])]
+    best_by_user: Dict[str, Dict[str, Any]] = {}
+    for inc in high_risk_list:
+        u = str(inc.get("user", "UNKNOWN"))
+        if u not in best_by_user or inc.get("final_risk_score", 0.0) > best_by_user[u].get("final_risk_score", 0.0):
+            best_by_user[u] = inc
+    sorted_unique_users = sorted(best_by_user.items(), key=lambda kv: kv[1].get("final_risk_score", 0.0), reverse=True)[:30]
+    option_map: Dict[str, str] = {}
+    user_options = ["INSIDER_ALICE (Demo Attack)", "NORMAL_BOB (Demo Benign)"]
+    for u, inc in sorted_unique_users:
+        label = f"{u} (Peak Risk: {inc.get('final_risk_score', 0.0):.1f}%)"
+        user_options.append(label)
+        option_map[label] = u
 
     # 5. User Risk Selection
-    selected_user = st.selectbox("Select Target User / Incident for Forensic Inspection", user_options, index=0)
+    selected_label = st.selectbox("Select Target User / Incident for Forensic Inspection", user_options, index=0)
 
     # Fetch or infer incident result
-    if selected_user == "INSIDER_ALICE":
+    if selected_label.startswith("INSIDER_ALICE"):
+        selected_user = "INSIDER_ALICE"
         inc_data = reports.get("demo", {}).get("scenario_1_insider_alice", {})
-    elif selected_user == "NORMAL_BOB":
+    elif selected_label.startswith("NORMAL_BOB"):
+        selected_user = "NORMAL_BOB"
         inc_data = reports.get("demo", {}).get("scenario_2_benign_bob", {})
     else:
-        # Match from SHAP report
-        matched = [i for i in high_risk_list if i.get("user") == selected_user]
-        if matched:
-            raw_match = matched[0]
-            # Construct synthetic result representation
+        selected_user = option_map[selected_label]
+        raw_match = best_by_user.get(selected_user)
+        if raw_match:
             fv = {k: v.get("actual_value", 0.0) for k, v in raw_match.get("shap_values", {}).items()}
             res = pipeline.process_feature_vector(fv, user_id=selected_user)
             inc_data = res.to_dict()
@@ -450,12 +474,12 @@ elif menu == "🔍 Incident Forensics & User Risk":
 
 
 # =============================================================================
-# VIEW 3: LIVE END-TO-END PIPELINE SIMULATOR (Live Demo Scenario)
+# VIEW 3: LIVE END-TO-END PIPELINE DEMO
 # =============================================================================
-elif menu == "⚡ Live End-to-End Pipeline Simulator":
-    st.header("⚡ Live Interactive Pipeline Simulator & Synthetic Scenario")
+elif menu == "⚡ Live End-to-End Pipeline Demo":
+    st.header("⚡ Live Interactive Pipeline Demo & Scenario Simulator")
     st.markdown(
-        "Execute the complete 10-stage LeakMind pipeline on live event telemetry or adjusted risk parameters. "
+        "Execute the complete LeakMind pipeline on live event telemetry or adjusted risk parameters. "
         "Demonstrates real-time integration across Behavior AI, Sensitive Data, Provenance, Temporal Correlator, XGBoost, SHAP, and Policy Engine."
     )
 
@@ -468,9 +492,40 @@ elif menu == "⚡ Live End-to-End Pipeline Simulator":
         ]
     )
 
+    custom_fv = None
+    custom_sens = "CRITICAL"
+    custom_dest = "External Cloud"
+    if demo_choice.startswith("Scenario C"):
+        sc1, sc2 = st.columns(2)
+        with sc1:
+            s_beh = st.slider("Behavior Risk", 0.0, 100.0, 85.0, step=1.0)
+            s_sens = st.slider("Sensitivity Risk", 0.0, 100.0, 95.0, step=1.0)
+            s_graph = st.slider("Provenance Graph Risk", 0.0, 100.0, 80.0, step=1.0)
+            s_chain = st.slider("Temporal Leakage Chain", 0.0, 100.0, 90.0, step=1.0)
+        with sc2:
+            s_dest = st.slider("Destination Risk", 0.0, 100.0, 75.0, step=1.0)
+            s_hist = st.slider("Historical User Risk", 0.0, 100.0, 50.0, step=1.0)
+            s_ah = st.slider("After-Hours Events", 0, 20, 4)
+            s_usb = st.slider("USB Events", 0, 10, 2)
+            s_new = st.checkbox("New / Unfamiliar Device", value=True)
+            s_ext = st.checkbox("External Destination", value=True)
+        custom_fv = {
+            "behavior_risk": float(s_beh),
+            "sensitivity_risk": float(s_sens),
+            "graph_risk": float(s_graph),
+            "leakage_chain_score": float(s_chain),
+            "destination_risk": float(s_dest),
+            "historical_user_risk": float(s_hist),
+            "after_hours_activity": float(s_ah),
+            "usb_activity": float(s_usb),
+            "new_device": 1.0 if s_new else 0.0,
+            "external_destination": 1.0 if s_ext else 0.0,
+        }
+        custom_sens = "CRITICAL" if s_sens >= 85 else ("HIGH" if s_sens >= 60 else ("MEDIUM" if s_sens >= 30 else "LOW"))
+        custom_dest = "External Cloud" if s_ext else ("USB Removable Storage" if s_usb > 0 else "Internal Corporate Network")
+
     if st.button("🚀 Run Live Pipeline Evaluation", type="primary"):
         if demo_choice.startswith("Scenario A"):
-            # Execute Alice Scenario
             alice_events = [
                 {"timestamp": "2026-10-08 22:45:00 UTC", "user": "INSIDER_ALICE", "pc": "PC-4029", "activity": "Logon", "type": "LOGON", "is_after_hours": True},
                 {"timestamp": "2026-10-08 22:52:14 UTC", "user": "INSIDER_ALICE", "pc": "PC-4029", "activity": "READ_FILE", "type": "FILE", "file": "C:/Finance/Executive_Comp_and_SSN.xlsx", "is_after_hours": True},
@@ -478,7 +533,7 @@ elif menu == "⚡ Live End-to-End Pipeline Simulator":
                 {"timestamp": "2026-10-08 23:08:22 UTC", "user": "INSIDER_ALICE", "pc": "PC-4029", "activity": "FILE_COPY_STAGE", "type": "FILE", "file": "D:/Staged/finance.tar.gz", "is_after_hours": True},
                 {"timestamp": "2026-10-08 23:19:05 UTC", "user": "INSIDER_ALICE", "pc": "PC-4029", "activity": "UPLOAD_TO_CLOUD", "type": "HTTP", "destination": "https://drop-box-temp.cloud", "is_after_hours": True}
             ]
-            content = ["SSN: 123-45-6789 | Salary: $285,000 | IBAN: GB29NWBK60161331926819 | AWS: MOCK_AWS_KEY_ID_DEMO_EXMPL"]
+            content = ["SSN: 123-45-6789 | Salary: $285,000 | IBAN: GB29NWBK60161331926819 | api_key=mock_internal_service_api_token_99182746"]
             result = pipeline.process_events(alice_events, "INSIDER_ALICE", content, {"role": "Financial Analyst", "external_destination": True, "new_device": True})
 
         elif demo_choice.startswith("Scenario B"):
@@ -491,20 +546,7 @@ elif menu == "⚡ Live End-to-End Pipeline Simulator":
             result = pipeline.process_events(bob_events, "NORMAL_BOB", content, {"role": "Associate", "external_destination": False, "new_device": False})
 
         else:
-            # Sliders
-            fv = {
-                "behavior_risk": 85.0,
-                "sensitivity_risk": 95.0,
-                "graph_risk": 90.0,
-                "leakage_chain_score": 90.0,
-                "destination_risk": 75.0,
-                "historical_user_risk": 45.0,
-                "after_hours_activity": 4.0,
-                "usb_activity": 2.0,
-                "new_device": 1.0,
-                "external_destination": 1.0
-            }
-            result = pipeline.process_feature_vector(fv, user_id="SIMULATED_USER", sensitivity_level="CRITICAL", destination="External Cloud")
+            result = pipeline.process_feature_vector(custom_fv, user_id="SIMULATED_USER", sensitivity_level=custom_sens, destination=custom_dest)
 
         st.success("Pipeline Execution Complete!")
         col_res1, col_res2, col_res3 = st.columns(3)
@@ -529,24 +571,53 @@ elif menu == "📑 Academic Benchmarks & Evaluation":
         "Behavioral, Sensitive-Data, Provenance, and Temporal evidence streams over isolated baselines."
     )
 
-    st.subheader("1. Supervised Risk Fusion Benchmark (Identical Test Split)")
-    comp_df = pd.DataFrame([
-        {"Classifier": "Logistic Regression", "Accuracy": "1.0000", "Precision": "1.0000", "Recall": "1.0000", "F1-Score": "1.0000", "ROC-AUC": "1.0000", "FPR": "0.0000"},
-        {"Classifier": "Random Forest", "Accuracy": "1.0000", "Precision": "1.0000", "Recall": "1.0000", "F1-Score": "1.0000", "ROC-AUC": "1.0000", "FPR": "0.0000"},
-        {"Classifier": "XGBoost (Production)", "Accuracy": "0.9714", "Precision": "1.0000", "Recall": "0.9412", "F1-Score": "0.9697", "ROC-AUC": "1.0000", "FPR": "0.0000"},
-    ])
-    st.dataframe(comp_df, use_container_width=True)
+    st.subheader("1. Supervised Risk Fusion Benchmark (Live from phase8_fusion_report.json)")
+    fusion_rep = reports.get("fusion", {})
+    model_comp = fusion_rep.get("model_comparison_group_cv_5fold") or fusion_rep.get("model_comparison", {})
+    if model_comp:
+        comp_rows = [
+            {
+                "Classifier": name,
+                "Threshold": m.get("threshold", 0.5),
+                "Accuracy": f"{m['accuracy']:.4f}",
+                "Precision": f"{m['precision']:.4f}",
+                "Recall": f"{m['recall']:.4f}",
+                "F1-Score": f"{m['f1']:.4f}",
+                "ROC-AUC": f"{m['roc_auc']:.4f}",
+                "PR-AUC": f"{m['pr_auc']:.4f}",
+                "FPR": f"{m['fpr']*100:.2f}%",
+            }
+            for name, m in model_comp.items()
+        ]
+        st.dataframe(pd.DataFrame(comp_rows), use_container_width=True)
+    else:
+        st.warning("phase8_fusion_report.json not found.")
 
     st.subheader("2. Ablation Study: Incremental Evidence Integration")
-    ablation_df = pd.DataFrame([
-        {"Ablation Tier": "1. Behavior only", "Features": "behavior_risk, after_hours, usb, history, new_device", "Accuracy": "0.9714", "Precision": "0.9444", "Recall": "1.0000", "F1": "0.9714", "FPR": "5.56%"},
-        {"Ablation Tier": "2. Behavior + Sensitive Data", "Features": "+ sensitivity_risk", "Accuracy": "1.0000", "Precision": "1.0000", "Recall": "1.0000", "F1": "1.0000", "FPR": "0.00%"},
-        {"Ablation Tier": "3. + Provenance Graph", "Features": "+ graph_risk, destination_risk, external_dest", "Accuracy": "1.0000", "Precision": "1.0000", "Recall": "1.0000", "F1": "1.0000", "FPR": "0.00%"},
-        {"Ablation Tier": "4. + Temporal Correlation", "Features": "+ leakage_chain_score", "Accuracy": "1.0000", "Precision": "1.0000", "Recall": "1.0000", "F1": "1.0000", "FPR": "0.00%"},
-        {"Ablation Tier": "5. All Evidence + XGBoost", "Features": "Full 10 multimodal features", "Accuracy": "0.9714", "Precision": "1.0000", "Recall": "0.9412", "F1": "0.9697", "FPR": "0.00%"},
-    ])
-    st.dataframe(ablation_df, use_container_width=True)
-    st.success("🔬 **Key Scientific Finding:** Integrating Sensitive Data with Behavior immediately eliminates the 5.56% False Positive Rate (dropping to 0.00%). Temporal and graph evidence provide high-fidelity causal attribution and explainability.")
+    ablation_comp = fusion_rep.get("ablation_study_group_cv_5fold") or fusion_rep.get("ablation_study", {})
+    if ablation_comp:
+        abl_rows = [
+            {
+                "Ablation Tier": name,
+                "Features": m.get("feature_count", len(m.get("features", []))),
+                "Accuracy": f"{m['accuracy']:.4f}",
+                "Precision": f"{m['precision']:.4f}",
+                "Recall": f"{m['recall']:.4f}",
+                "F1": f"{m['f1']:.4f}",
+                "ROC-AUC": f"{m['roc_auc']:.4f}",
+                "PR-AUC": f"{m['pr_auc']:.4f}",
+                "FPR": f"{m['fpr']*100:.2f}%",
+            }
+            for name, m in ablation_comp.items()
+        ]
+        st.dataframe(pd.DataFrame(abl_rows), use_container_width=True)
+        st.success(
+            f"Validation scheme: {fusion_rep.get('validation_scheme', '5-fold CV')} | "
+            f"Cohort: {fusion_rep.get('dataset', {}).get('total_samples', 'N/A'):,} user-days. "
+            "PR-AUC increases monotonically as heterogeneous evidence layers are fused."
+        )
+    else:
+        st.warning("Ablation results not found in phase8_fusion_report.json.")
 
     st.subheader("3. Global SHAP Feature Importance Ranking")
     shap_global = reports.get("shap", {}).get("global_feature_importance", [])

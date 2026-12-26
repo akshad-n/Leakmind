@@ -26,5 +26,6 @@ Thumbs.db
 .idea/
 .gemini/
 
-# Cloned temporary repo folder
+# Cloned temporary repo folder & downloaded archives
 Leakmind/
+*.zip

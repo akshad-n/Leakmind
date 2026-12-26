@@ -271,7 +271,10 @@ class LeakMindPipeline:
         if destinations:
             for d in destinations:
                 d_lower = str(d).lower()
-                if any(k in d_lower for k in ["cloud", "external", "dropbox", "drive", "s3", "upload", "temp"]):
+                if any(k in d_lower for k in [
+                    "cloud", "external", "dropbox", "drive", "s3", "upload", "temp",
+                    "mega.nz", "mega", "pastebin", "wetransfer", "anonfiles", "wikileaks", "mediafire"
+                ]):
                     ext_dest_flag = 1.0
                     dest_risk_score = 75.0
                     dest_str = "External Cloud"
@@ -336,8 +339,10 @@ class LeakMindPipeline:
                     sensitivity_level = "HIGH"
 
         # -------------------------------------------------------------
-        # 4. Neo4j / Provenance Graph
+        # 4. Neo4j / Provenance Graph (isolated per-session in-memory)
         # -------------------------------------------------------------
+        if not self.provenance_graph.use_neo4j:
+            self.provenance_graph.clear()
         self.provenance_graph.add_entity(user_id, "User", {"role": context_metadata.get("role", "Employee")})
         for pc in pcs_accessed:
             self.provenance_graph.add_entity(pc, "Device")
@@ -369,9 +374,20 @@ class LeakMindPipeline:
         attack_paths = graph_features.get("attack_paths", [])
 
         # -------------------------------------------------------------
-        # 5. Temporal Correlation
+        # 5. Temporal Correlation (normalize polymorphic event keys)
         # -------------------------------------------------------------
-        temporal_res = self.temporal_correlator.correlate_events(raw_events)
+        normalized_events = []
+        for evt in raw_events:
+            ne = dict(evt)
+            ne.setdefault("event_type", evt.get("type") or evt.get("activity") or "")
+            if "file" in evt and not evt.get("file_path"):
+                ne["file_path"] = evt["file"]
+            if "destination" in evt and not evt.get("cloud_destination"):
+                ne["cloud_destination"] = evt["destination"]
+            if "device" in evt and not evt.get("usb_device_id"):
+                ne["usb_device_id"] = evt["device"]
+            normalized_events.append(ne)
+        temporal_res = self.temporal_correlator.correlate_events(normalized_events)
         incident_id = f"INC-CORR-{user_id}"
         leakage_chain_score = 0.0
         leakage_path = []
@@ -462,7 +478,8 @@ class LeakMindPipeline:
                 "user": user_id,
                 "is_after_hours": after_hours_count > 0,
                 "usb_activity": usb_count,
-                "new_device": new_device_flag > 0
+                "new_device": new_device_flag > 0,
+                "verified_findings_count": len(sensitive_findings),
             }
         )
 

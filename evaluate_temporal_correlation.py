@@ -356,7 +356,8 @@ def run_evaluation(
         "evaluation_timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
         "engine": "TemporalLeakageCorrelator",
         "gnn_used": False,
-        "evaluation_method": "Empirical ground-truth telemetry (DARPA TC + CERT r4.2 Scenario 1 + CERT r1 Enterprise Control)",
+        "evaluation_method": "Empirical ground-truth telemetry (29-event DARPA-TC-formatted sample + CERT r4.2 Scenario 1 + CERT r1 Enterprise Control + 3 controlled benign edge cases)",
+        "dataset_note": "DARPA TC component is a curated 29-event (5-user) sample; CERT r4.2 Scenario 1 (30 users) and CERT r1 benign users (30 users) are real CMU CERT telemetry.",
         "total_sessions_evaluated": len(sessions),
         "ground_truth_breakdown": {
             "malicious_sessions": malicious_count,

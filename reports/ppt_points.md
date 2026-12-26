@@ -28,10 +28,10 @@
 ### Slide 3: Work Completed Till Date (Phases 1–11)
 - **Phases 1–3 (Data & Features):** Ingested CMU CERT r4.2/r1 logs, engineered 18 behavioral/context features over daily sliding windows.
 - **Phase 4 (Behavior AI):** Developed Context-Aware Isolation Forest with role clearance and after-hours frequency weighting.
-- **Phase 5 (Sensitive Data AI):** Built dual-stage hybrid NLP classifier (TF-IDF + compiled regexes for keys, SSN, IBAN; 88% F1-score).
+- **Phase 5 (Sensitive Data AI):** Built dual-stage hybrid NLP classifier trained on 10,000 balanced samples (`ai4privacy/pii-masking-300k` + curated secrets; 5-fold OOF Acc 59.7%, Weighted F1 58.3%, `CRITICAL` precision 80.8% vs. Rule F1 34.1%).
 - **Phase 6 (Provenance Graph):** Implemented NetworkX directed multigraph tracking process-to-file-to-egress reachability.
 - **Phase 7 (Temporal Correlator):** Built multi-stage kill chain automaton scoring sequential attack progression with time-decay penalties.
-- **Phase 8 (Risk Fusion):** Trained and benchmarked XGBoost against Random Forest and Logistic Regression on 140 ground-truth scenarios.
+- **Phase 8 (Risk Fusion):** Trained and benchmarked XGBoost against Random Forest and Logistic Regression on 15,004 unified `CERT r4.2` user-days (994 users, user-disjoint 5-fold `GroupKFold`).
 - **Phase 9 (SHAP Explainability):** Implemented TreeSHAP generating waterfall attributions and natural-language narrative reports.
 - **Phase 10 (Policy Engine):** Built 4-tier decision gate (`ALLOW`, `MONITOR`, `ALERT`, `BLOCK`) with deterministic credential override rules.
 - **Phase 11 (Pipeline & Dashboard):** Built master orchestrator and an interactive 9-view Streamlit dashboard for academic demonstration.
@@ -52,20 +52,20 @@
 ---
 
 ### Slide 5: Implementation & Experimental Results
-- **Model Benchmark Comparison (Holdout Test Cohort, N = 35):**
-  - **Logistic Regression:** Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000
-  - **Random Forest:** Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000
-  - **XGBoost (Production):** Accuracy: 1.0000 | Precision: 1.0000 | Recall: 1.0000 | ROC-AUC: 1.0000
-- **Incremental Evidence Ablation Findings:**
-  - **Behavior AI Only:** 97.14% Accuracy, 94.44% Precision, **5.56% False Positive Rate (1 false alarm on benign after-hours worker)**.
-  - **Behavior + Sensitive Data:** 100% Accuracy, 100% Precision, **0.00% False Positive Rate (0 false alarms)**.
-  - **All 4 Evidence Sources:** 100% Accuracy, 100% Precision, **0.00% FPR** — complete elimination of false alarms.
+- **Model Benchmark Comparison (CERT r4.2 User-Disjoint 5-Fold `GroupKFold`, N = 15,004; 10:1 imbalanced):**
+  - **Logistic Regression:** Acc: 0.8798 | F1: 0.4829 | ROC-AUC: 0.8754 | PR-AUC: 0.4356 | FPR: 9.39%
+  - **Random Forest:** Acc: 0.9154 | F1: 0.5913 | ROC-AUC: 0.9256 | PR-AUC: 0.6393 | FPR: 6.03%
+  - **XGBoost (Production, `spw=1.0`, thr=0.27):** Acc: **0.9232** | P: **0.5628** | R: **0.6935** | F1: **0.6213** | ROC-AUC: **0.9335** | PR-AUC: **0.6816** | FPR: **5.39%**
+- **Incremental Evidence Ablation Findings (User-Disjoint 5-Fold `GroupKFold`, N = 15,004):**
+  - **Behavior AI Only:** PR-AUC **0.5272** | F1 0.5783 | **10.48% FPR (1,429 false alarms)**.
+  - **+ Sensitive Data + Provenance:** PR-AUC **0.6311** (`+0.1039`) | F1 0.5941 | **8.23% FPR (1,123 false alarms)**.
+  - **All 4 Evidence Sources (XGBoost):** PR-AUC **0.6816** (`+0.1544`) | F1 **0.6213** | **5.39% FPR (735 false alarms — 48.6% reduction)**.
 - **Global Feature Importance (SHAP Ranking):**
-  1. Sensitivity Risk (35.05%)
-  2. Multi-Stage Leakage Chain (32.41%)
-  3. Provenance Graph Risk (17.53%)
-  4. Historical User Deviation (9.01%)
-  5. Removable USB Activity (2.19%)
+  1. USB Activity (39.65%)
+  2. Historical User Deviation (22.74%)
+  3. Behavioral Anomaly Risk (15.03%)
+  4. Provenance Graph Risk (8.38%)
+  5. Destination Egress Risk (5.53%)
 
 ---
 
@@ -83,7 +83,7 @@
 
 ### Slide 7: PAC Committee Feedback & Actions Taken
 - **PAC Feedback 1:** *"Single-evidence anomaly detection yields too many false alarms during legitimate off-hours employee work."*  
-  → **Action Taken:** Integrated contextual weights (role, destination) and fused content sensitivity and temporal correlation, reducing FPR from 5.56% to 0.00%.
+  → **Action Taken:** Integrated contextual weights and fused content sensitivity, provenance, and temporal correlation on unified `CERT r4.2` (`15,004` user-days), raising PR-AUC from `0.5272` to `0.6816` and cutting false positives **48.6%** (`1,429` → `735` FP; FPR `10.48%` → `5.39%`).
 - **PAC Feedback 2:** *"Explainability must not rely on post-hoc black-box heuristics or hardcoded rules."*  
   → **Action Taken:** Integrated game-theoretic TreeSHAP computing exact additive feature attributions with natural language narrative generation for each individual incident.
 - **PAC Feedback 3:** *"Provide automated operational mitigation response rather than just a passive risk score."*  
