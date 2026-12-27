@@ -40,7 +40,6 @@ from src.security.audit import system_audit_logger
 # -----------------------------------------------------------------------------
 st.set_page_config(
     page_title="LeakMind | Explainable Multi-Evidence DLP",
-    page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -192,21 +191,25 @@ decision_engine = DecisionEngine()
 # Sidebar Navigation & Governance Settings
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("## 🛡️ LeakMind Framework")
+    st.markdown("## LeakMind Framework")
     st.caption("Explainable Multi-Evidence Insider Threat & Data Leakage Prevention")
 
+    menu_options = [
+        "Executive SOC Overview",
+        "Incident Forensics & User Risk",
+        "Live End-to-End Pipeline Demo",
+        "Academic Benchmarks & Evaluation"
+    ]
+    view_param_map = {"overview": 0, "forensics": 1, "demo": 2, "benchmarks": 3}
+    default_menu_idx = view_param_map.get(str(st.query_params.get("view", "")).lower(), 0)
     menu = st.radio(
         "Navigation",
-        [
-            "📊 Executive SOC Overview",
-            "🔍 Incident Forensics & User Risk",
-            "⚡ Live End-to-End Pipeline Demo",
-            "📑 Academic Benchmarks & Evaluation"
-        ]
+        menu_options,
+        index=default_menu_idx
     )
 
     st.markdown("---")
-    st.subheader("⚙️ Policy Thresholds (Phase 10)")
+    st.subheader("Policy Thresholds (Phase 10)")
     active_th = pipeline.policy_engine.get_thresholds()
     allow_th = st.slider("ALLOW Boundary (<)", 5.0, 50.0, float(active_th.get("allow_threshold", 40.0)), step=0.5)
     monitor_th = st.slider("MONITOR Boundary (<)", allow_th, 80.0, float(max(allow_th, active_th.get("monitor_threshold", 70.0))), step=0.5)
@@ -229,7 +232,7 @@ with st.sidebar:
 # =============================================================================
 # VIEW 1: EXECUTIVE SOC OVERVIEW (Requirements 1, 2, 3, 4)
 # =============================================================================
-if menu == "📊 Executive SOC Overview":
+if menu == "Executive SOC Overview":
     st.header("Executive Security Operations Overview")
     st.markdown(
         "Real-time synthesis of multi-evidence risk detection across behavioral anomalies, "
@@ -331,7 +334,7 @@ if menu == "📊 Executive SOC Overview":
 # =============================================================================
 # VIEW 2: INCIDENT FORENSICS & USER RISK (Requirements 5, 6, 7, 8, 9)
 # =============================================================================
-elif menu == "🔍 Incident Forensics & User Risk":
+elif menu == "Incident Forensics & User Risk":
     st.header("Incident Forensics & Deep-Dive Attribution")
 
     high_risk_list = reports.get("shap", {}).get("high_risk_incidents", [])
@@ -400,7 +403,7 @@ elif menu == "🔍 Incident Forensics & User Risk":
     # Autonomous Action Dispatcher
     with col_u3:
         st.markdown("#### Autonomous Response Execution")
-        if st.button("⚡ Execute Defensive Containment", type="primary"):
+        if st.button("Execute Defensive Containment", type="primary"):
             exec_res = decision_engine.execute_decision(
                 user=selected_user,
                 action=decision,
@@ -476,8 +479,8 @@ elif menu == "🔍 Incident Forensics & User Risk":
 # =============================================================================
 # VIEW 3: LIVE END-TO-END PIPELINE DEMO
 # =============================================================================
-elif menu == "⚡ Live End-to-End Pipeline Demo":
-    st.header("⚡ Live Interactive Pipeline Demo & Scenario Simulator")
+elif menu == "Live End-to-End Pipeline Demo":
+    st.header("Live Interactive Pipeline Demo & Scenario Simulator")
     st.markdown(
         "Execute the complete LeakMind pipeline on live event telemetry or adjusted risk parameters. "
         "Demonstrates real-time integration across Behavior AI, Sensitive Data, Provenance, Temporal Correlator, XGBoost, SHAP, and Policy Engine."
@@ -524,7 +527,7 @@ elif menu == "⚡ Live End-to-End Pipeline Demo":
         custom_sens = "CRITICAL" if s_sens >= 85 else ("HIGH" if s_sens >= 60 else ("MEDIUM" if s_sens >= 30 else "LOW"))
         custom_dest = "External Cloud" if s_ext else ("USB Removable Storage" if s_usb > 0 else "Internal Corporate Network")
 
-    if st.button("🚀 Run Live Pipeline Evaluation", type="primary"):
+    if st.button("Run Live Pipeline Evaluation", type="primary"):
         if demo_choice.startswith("Scenario A"):
             alice_events = [
                 {"timestamp": "2026-10-08 22:45:00 UTC", "user": "INSIDER_ALICE", "pc": "PC-4029", "activity": "Logon", "type": "LOGON", "is_after_hours": True},
@@ -564,8 +567,8 @@ elif menu == "⚡ Live End-to-End Pipeline Demo":
 # =============================================================================
 # VIEW 4: ACADEMIC BENCHMARKS & EVALUATION
 # =============================================================================
-elif menu == "📑 Academic Benchmarks & Evaluation":
-    st.header("📑 Academic Benchmarks & Empirical Evaluation")
+elif menu == "Academic Benchmarks & Evaluation":
+    st.header("Academic Benchmarks & Empirical Evaluation")
     st.markdown(
         "Rigorous verification results demonstrating the quantifiable superiority of fusing "
         "Behavioral, Sensitive-Data, Provenance, and Temporal evidence streams over isolated baselines."
